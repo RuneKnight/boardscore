@@ -1,0 +1,56 @@
+{
+  "gameId": "carcassonne",
+  "title": { "ko": "카르카손", "en": "Carcassonne" },
+  "subtitle": { "ko": "중세 영토 타일 놓기", "en": "Medieval Tile Placement" },
+  "accentColor": "#2563EB",
+  "icon": "Castle",
+  "playerRange": { "min": 2, "max": 5 },
+  "isPro": true,
+  "expansions": [
+    { "id": "traders", "label": { "ko": "상인과 건축가", "en": "Traders & Builders" }, "isPro": true }
+  ],
+  "categories": [
+    {
+      "id": "cities",
+      "label": { "ko": "성 점수", "en": "Cities" },
+      "icon": "Castle",
+      "color": "#92400E",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "roads",
+      "label": { "ko": "도로 점수", "en": "Roads" },
+      "icon": "Route",
+      "color": "#64748B",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "monasteries",
+      "label": { "ko": "수도원 점수", "en": "Monasteries" },
+      "icon": "Church",
+      "color": "#B45309",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "farms",
+      "label": { "ko": "들판 농부 점수", "en": "Farms" },
+      "icon": "Wheat",
+      "color": "#15803D",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "trade_goods",
+      "label": { "ko": "교역품 다수 보너스", "en": "Trade Goods Bonus" },
+      "icon": "Coins",
+      "color": "#7C3AED",
+      "type": "counter",
+      "min": 0,
+      "max": 30,
+      "requiresExpansion": "traders"
+    }
+  ]
+}

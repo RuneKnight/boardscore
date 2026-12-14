@@ -1,0 +1,41 @@
+{
+  "gameId": "splendor",
+  "title": { "ko": "스플렌더", "en": "Splendor" },
+  "subtitle": { "ko": "보석 상인 엔진 빌딩", "en": "Gem Merchant Engine Building" },
+  "accentColor": "#1D4ED8",
+  "icon": "Gem",
+  "playerRange": { "min": 2, "max": 4 },
+  "isPro": false,
+  "expansions": [
+    { "id": "cities_of_splendor", "label": { "ko": "스플렌더의 도시들", "en": "Cities of Splendor" }, "isPro": true }
+  ],
+  "categories": [
+    {
+      "id": "development_cards",
+      "label": { "ko": "개발 카드 승점", "en": "Development Cards" },
+      "icon": "Gem",
+      "color": "#2563EB",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "noble_tiles",
+      "label": { "ko": "귀족 타일", "en": "Noble Tiles" },
+      "icon": "Crown",
+      "color": "#B45309",
+      "type": "counter",
+      "min": 0,
+      "max": 15
+    },
+    {
+      "id": "trading_posts",
+      "label": { "ko": "교역소 보너스", "en": "Trading Posts" },
+      "icon": "Flag",
+      "color": "#7C3AED",
+      "type": "counter",
+      "min": 0,
+      "requiresExpansion": "cities_of_splendor"
+    }
+  ],
+  "tieBreaker": ["noble_tiles"]
+}

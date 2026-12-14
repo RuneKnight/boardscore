@@ -1,12 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
+  CheckCircle2,
   Crown,
+  Download,
   History,
+  LayoutList,
+  Share2,
+  Square,
   Trash2,
   Trophy,
   Users,
+  X,
 } from 'lucide-react';
+import { getCategoryLeaders } from '../engine/calculator';
 import {
   computeHistoryStats,
   groupMatchesByDate,
@@ -14,6 +21,11 @@ import {
 } from '../engine/stats';
 import type { GameConfig, Language, MatchRecord } from '../engine/types';
 import { GameIcon } from '../components/common/GameIcon';
+import {
+  exportShareCardPng,
+  ShareCard,
+  type ShareCardFormat,
+} from '../components/share/ShareCard';
 
 interface HistoryPageProps {
   games: GameConfig[];
@@ -32,6 +44,13 @@ export function HistoryPage({
 }: HistoryPageProps) {
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [inspectingMatch, setInspectingMatch] = useState<MatchRecord | null>(
+    null,
+  );
+  const [shareFormat, setShareFormat] = useState<ShareCardFormat>('vertical');
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const modalCardRef = useRef<HTMLDivElement>(null);
 
   const stats = useMemo(
     () => computeHistoryStats(matches, selectedGameId),
@@ -52,13 +71,66 @@ export function HistoryPage({
     [filteredMatches, lang],
   );
 
+  const playedGameIds = useMemo(
+    () => new Set(matches.map((m) => m.gameId)),
+    [matches],
+  );
+
+  const filterGames = useMemo(
+    () => games.filter((g) => playedGameIds.has(g.gameId)),
+    [games, playedGameIds],
+  );
+
   const handleDelete = async (matchId: string) => {
     if (deletingId) return;
     setDeletingId(matchId);
     try {
       await onDeleteMatch(matchId);
+      if (inspectingMatch?.matchId === matchId) {
+        setInspectingMatch(null);
+      }
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const inspectingGame = inspectingMatch
+    ? games.find((g) => g.gameId === inspectingMatch.gameId)
+    : undefined;
+
+  const inspectingLeaders = useMemo(() => {
+    if (!inspectingMatch || !inspectingGame) return [];
+    return getCategoryLeaders(
+      inspectingGame,
+      inspectingMatch.results,
+      inspectingMatch.expansionsUsed,
+    );
+  }, [inspectingMatch, inspectingGame]);
+
+  const handleExportHistoricalCard = async (preferWebShare: boolean) => {
+    if (!modalCardRef.current || !inspectingGame || isExporting) return;
+    setIsExporting(true);
+    setExportMessage(null);
+    try {
+      const outcome = await exportShareCardPng(
+        modalCardRef.current,
+        `boardscore-${inspectingGame.gameId}-${shareFormat}-${Date.now()}.png`,
+        {
+          shareTitle: `${inspectingGame.title[lang]} — BoardScore`,
+          preferWebShare,
+        },
+      );
+      setExportMessage(
+        outcome === 'shared'
+          ? lang === 'ko'
+            ? '결과 카드를 공유했습니다.'
+            : 'Shared result card.'
+          : lang === 'ko'
+            ? 'PNG 이미지를 저장했습니다.'
+            : 'Saved PNG image.',
+      );
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -72,8 +144,8 @@ export function HistoryPage({
             </h1>
             <p className="text-[11px] text-[#dfc084]">
               {lang === 'ko'
-                ? '로컬 IndexedDB에 안전하게 기록된 플레이 내역'
-                : 'Offline-first local match records'}
+                ? '기록을 탭하면 결과 공유 카드를 다시 열 수 있습니다'
+                : 'Tap any match to re-open its shareable scorecard'}
             </p>
           </div>
           <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#c59b52]/40 bg-black/25 text-[#dfc084]">
@@ -83,34 +155,42 @@ export function HistoryPage({
       </header>
 
       <main className="flex-1 space-y-5 px-4 pt-4">
-        {/* 게임별 필터 */}
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
-          <button
-            type="button"
-            onClick={() => setSelectedGameId(null)}
-            className={`min-h-[40px] shrink-0 rounded-lg px-3.5 text-xs font-bold ${
-              selectedGameId === null ? 'wood-btn-primary' : 'wood-btn-secondary'
-            }`}
-          >
-            {lang === 'ko' ? `전체 (${matches.length})` : `All (${matches.length})`}
-          </button>
-          {games.map((game) => {
-            const count = matches.filter((m) => m.gameId === game.gameId).length;
-            const active = selectedGameId === game.gameId;
-            return (
-              <button
-                key={game.gameId}
-                type="button"
-                onClick={() => setSelectedGameId(game.gameId)}
-                className={`min-h-[40px] shrink-0 rounded-lg px-3.5 text-xs font-bold ${
-                  active ? 'wood-btn-primary' : 'wood-btn-secondary'
-                }`}
-              >
-                {game.title[lang]} ({count})
-              </button>
-            );
-          })}
-        </div>
+        {/* 플레이한 게임 필터 */}
+        {filterGames.length > 0 && (
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+            <button
+              type="button"
+              onClick={() => setSelectedGameId(null)}
+              className={`min-h-[40px] shrink-0 rounded-lg px-3.5 text-xs font-bold ${
+                selectedGameId === null
+                  ? 'wood-btn-primary'
+                  : 'wood-btn-secondary'
+              }`}
+            >
+              {lang === 'ko'
+                ? `전체 (${matches.length})`
+                : `All (${matches.length})`}
+            </button>
+            {filterGames.map((game) => {
+              const count = matches.filter(
+                (m) => m.gameId === game.gameId,
+              ).length;
+              const active = selectedGameId === game.gameId;
+              return (
+                <button
+                  key={game.gameId}
+                  type="button"
+                  onClick={() => setSelectedGameId(game.gameId)}
+                  className={`min-h-[40px] shrink-0 rounded-lg px-3.5 text-xs font-bold ${
+                    active ? 'wood-btn-primary' : 'wood-btn-secondary'
+                  }`}
+                >
+                  {game.title[lang]} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {filteredMatches.length === 0 ? (
           <section className="linen-sheet rounded-2xl px-6 py-10 text-center">
@@ -194,7 +274,7 @@ export function HistoryPage({
                         <span className="text-sm font-extrabold text-[#24170f]">
                           {player.name}
                         </span>
-                        <span className="text-xs font-semibold text-[#755b44] tabular-nums">
+                        <span className="text-xs font-semibold tabular-nums text-[#755b44]">
                           {player.wins}
                           {lang === 'ko' ? '승' : 'W'} / {player.gamesPlayed}
                           {lang === 'ko' ? '전' : 'G'}
@@ -223,7 +303,7 @@ export function HistoryPage({
               </div>
             </section>
 
-            {/* 게임별 통계 요약 (전체 보기일 때) */}
+            {/* 게임별 통계 요약 */}
             {selectedGameId === null && stats.gameStats.length > 0 && (
               <section className="linen-sheet overflow-hidden rounded-2xl">
                 <div className="border-b border-[#d8c7ab] bg-[#efe4ce]/70 px-4 py-3">
@@ -236,7 +316,9 @@ export function HistoryPage({
                 </div>
                 <div className="divide-y divide-[#e2d4bc]">
                   {stats.gameStats.map((gStat) => {
-                    const gameMeta = games.find((g) => g.gameId === gStat.gameId);
+                    const gameMeta = games.find(
+                      (g) => g.gameId === gStat.gameId,
+                    );
                     return (
                       <div
                         key={gStat.gameId}
@@ -256,7 +338,7 @@ export function HistoryPage({
                             <p className="text-sm font-bold text-[#24170f]">
                               {resolveGameTitle(games, gStat.gameId, lang)}
                             </p>
-                            <p className="text-[11px] text-[#755b44] tabular-nums">
+                            <p className="text-[11px] tabular-nums text-[#755b44]">
                               {lang === 'ko'
                                 ? `평균 우승 ${gStat.averageWinningScore}점 · 최고 ${gStat.highestScore}점`
                                 : `Avg Win ${gStat.averageWinningScore} · Best ${gStat.highestScore}`}
@@ -307,9 +389,16 @@ export function HistoryPage({
                         className="linen-sheet overflow-hidden rounded-xl"
                       >
                         <div className="flex items-center justify-between border-b border-[#e2d4bc] bg-[#efe4ce]/55 px-3.5 py-2.5">
-                          <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExportMessage(null);
+                              setInspectingMatch(match);
+                            }}
+                            className="flex flex-1 items-center gap-2 text-left"
+                          >
                             <span
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-white"
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white"
                               style={{
                                 backgroundColor:
                                   gameMeta?.accentColor ?? '#6e482b',
@@ -328,20 +417,40 @@ export function HistoryPage({
                                   : ''}
                               </p>
                             </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            disabled={deletingId === match.matchId}
-                            onClick={() => handleDelete(match.matchId)}
-                            aria-label={lang === 'ko' ? '기록 삭제' : 'Delete match'}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#8c7158] hover:bg-[#e8d9be] hover:text-[#a93f2e] disabled:opacity-40"
-                          >
-                            <Trash2 size={15} />
                           </button>
+
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setExportMessage(null);
+                                setInspectingMatch(match);
+                              }}
+                              aria-label={lang === 'ko' ? '카드 공유' : 'Share card'}
+                              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#7d4f16] hover:bg-[#e8d9be]"
+                            >
+                              <Share2 size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deletingId === match.matchId}
+                              onClick={() => handleDelete(match.matchId)}
+                              aria-label={lang === 'ko' ? '기록 삭제' : 'Delete match'}
+                              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#8c7158] hover:bg-[#e8d9be] hover:text-[#a93f2e] disabled:opacity-40"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
                         </div>
 
-                        <div className="divide-y divide-[#ebe0cc] px-3.5 py-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setExportMessage(null);
+                            setInspectingMatch(match);
+                          }}
+                          className="w-full divide-y divide-[#ebe0cc] px-3.5 py-1.5 text-left"
+                        >
                           {match.results.map((r) => (
                             <div
                               key={r.playerId}
@@ -373,7 +482,7 @@ export function HistoryPage({
                               </span>
                             </div>
                           ))}
-                        </div>
+                        </button>
                       </article>
                     );
                   })}
@@ -383,6 +492,100 @@ export function HistoryPage({
           </>
         )}
       </main>
+
+      {/* 과거 전적 결과 카드 재공유 모달 */}
+      {inspectingMatch && inspectingGame && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#180e07]/75 p-0 backdrop-blur-[2px]"
+          onClick={() => setInspectingMatch(null)}
+        >
+          <div
+            className="wood-oak-canvas max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t-2 border-[#b78738]/60 p-4 pb-7 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-serif-display text-base font-bold text-[#24170f]">
+                {lang === 'ko' ? '저장된 결과 공유 카드' : 'Saved Result Card'}
+              </h2>
+              <button
+                id="history-share-modal-close"
+                type="button"
+                onClick={() => setInspectingMatch(null)}
+                className="wood-btn-secondary flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg"
+                aria-label={lang === 'ko' ? '닫기' : 'Close'}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="wood-recessed mb-3 grid grid-cols-2 gap-1.5 rounded-xl p-1">
+              <button
+                type="button"
+                onClick={() => setShareFormat('vertical')}
+                className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold ${
+                  shareFormat === 'vertical'
+                    ? 'wood-btn-primary text-[#f9f1e1]'
+                    : 'text-[#4e3826]'
+                }`}
+              >
+                <LayoutList size={14} />
+                <span>{lang === 'ko' ? '클래식 원장형' : 'Classic'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShareFormat('square')}
+                className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold ${
+                  shareFormat === 'square'
+                    ? 'wood-btn-primary text-[#f9f1e1]'
+                    : 'text-[#4e3826]'
+                }`}
+              >
+                <Square size={14} />
+                <span>{lang === 'ko' ? '정사각형 1:1' : 'Square 1:1'}</span>
+              </button>
+            </div>
+
+            <ShareCard
+              cardRef={modalCardRef}
+              game={inspectingGame}
+              results={inspectingMatch.results}
+              leaders={inspectingLeaders}
+              expansionsUsed={inspectingMatch.expansionsUsed}
+              playedAt={inspectingMatch.playedAt}
+              lang={lang}
+              format={shareFormat}
+            />
+
+            {exportMessage && (
+              <div className="mt-3 flex items-center justify-center gap-1.5 rounded-xl border border-[#aac4ae] bg-[#e6efe4] px-3 py-2 text-xs font-bold text-[#224634]">
+                <CheckCircle2 size={14} />
+                <span>{exportMessage}</span>
+              </div>
+            )}
+
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={() => handleExportHistoricalCard(false)}
+                className="wood-btn-secondary flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl text-sm font-bold disabled:opacity-50"
+              >
+                <Download size={16} className="text-[#8c5d23]" />
+                <span>{lang === 'ko' ? 'PNG 저장' : 'Save PNG'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={() => handleExportHistoricalCard(true)}
+                className="wood-btn-brass flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl text-sm font-extrabold disabled:opacity-50"
+              >
+                <Share2 size={16} />
+                <span>{lang === 'ko' ? '다시 공유' : 'Share Again'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

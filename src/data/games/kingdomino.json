@@ -1,0 +1,38 @@
+{
+  "gameId": "kingdomino",
+  "title": { "ko": "킹도미노", "en": "Kingdomino" },
+  "subtitle": { "ko": "왕관과 영토 도미노 확장", "en": "Domino Kingdom Building" },
+  "accentColor": "#CA8A04",
+  "icon": "Crown",
+  "playerRange": { "min": 2, "max": 4 },
+  "isPro": true,
+  "categories": [
+    {
+      "id": "territory",
+      "label": { "ko": "영토 × 왕관 점수 합계", "en": "Territory Scores" },
+      "icon": "Map",
+      "color": "#15803D",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "middle_kingdom",
+      "label": { "ko": "중앙 왕국 보너스 (+10)", "en": "Middle Kingdom (+10)" },
+      "icon": "Castle",
+      "color": "#B45309",
+      "type": "counter",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "harmony",
+      "label": { "ko": "완벽한 왕국 보너스 (+5)", "en": "Harmony (+5)" },
+      "icon": "Sparkles",
+      "color": "#0284C7",
+      "type": "counter",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "tieBreaker": ["territory"]
+}

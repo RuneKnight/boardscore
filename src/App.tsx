@@ -18,6 +18,7 @@ import type {
   RawInputValue,
 } from './engine/types';
 import { PlayerSetupSheet } from './components/PlayerSetupSheet';
+import { ProUnlockModal } from './components/ProUnlockModal';
 import { FirstPlayerTool } from './components/tools/FirstPlayerTool';
 import { TurnTimerTool } from './components/tools/TurnTimerTool';
 import { UniversalScoreboardTool } from './components/tools/UniversalScoreboardTool';
@@ -36,6 +37,7 @@ type Screen =
   | 'tool-universal-board';
 
 const FAVORITES_KEY = 'boardscore_favorites_v1';
+const PRO_UNLOCKED_KEY = 'boardscore_pro_unlocked_v1';
 
 interface ActiveMatchSession {
   game: GameConfig;
@@ -52,12 +54,20 @@ export function App() {
   const [favoriteGameIds, setFavoriteGameIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(FAVORITES_KEY);
-      return saved ? (JSON.parse(saved) as string[]) : ['7-wonders'];
+      return saved ? (JSON.parse(saved) as string[]) : ['7-wonders', 'azul'];
     } catch {
-      return ['7-wonders'];
+      return ['7-wonders', 'azul'];
+    }
+  });
+  const [proUnlocked, setProUnlocked] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(PRO_UNLOCKED_KEY) === 'true';
+    } catch {
+      return false;
     }
   });
 
+  const [lockedProGame, setLockedProGame] = useState<GameConfig | null>(null);
   const [setupGame, setSetupGame] = useState<GameConfig | null>(null);
   const [session, setSession] = useState<ActiveMatchSession | null>(null);
 
@@ -78,6 +88,15 @@ export function App() {
     };
   }, []);
 
+  const persistProUnlocked = (next: boolean) => {
+    setProUnlocked(next);
+    try {
+      localStorage.setItem(PRO_UNLOCKED_KEY, String(next));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const handleToggleFavorite = (gameId: string) => {
     setFavoriteGameIds((prev) => {
       const next = prev.includes(gameId)
@@ -90,6 +109,14 @@ export function App() {
       }
       return next;
     });
+  };
+
+  const handleSelectGame = (game: GameConfig) => {
+    if (game.isPro && !proUnlocked) {
+      setLockedProGame(game);
+      return;
+    }
+    setSetupGame(game);
   };
 
   const handleAddPlayer = async (name: string): Promise<Player> => {
@@ -172,12 +199,14 @@ export function App() {
             games={GAMES}
             recentMatches={matches}
             favoriteGameIds={favoriteGameIds}
+            proUnlocked={proUnlocked}
             lang={lang}
             onToggleLang={() =>
               setLang((prev) => (prev === 'ko' ? 'en' : 'ko'))
             }
+            onToggleProUnlocked={() => persistProUnlocked(!proUnlocked)}
             onToggleFavorite={handleToggleFavorite}
-            onSelectGame={(game) => setSetupGame(game)}
+            onSelectGame={handleSelectGame}
             onOpenTool={handleOpenTool}
             onOpenHistory={() => setScreen('history')}
           />
@@ -276,6 +305,20 @@ export function App() {
               </span>
             </button>
           </nav>
+        )}
+
+        {lockedProGame && (
+          <ProUnlockModal
+            game={lockedProGame}
+            lang={lang}
+            onClose={() => setLockedProGame(null)}
+            onUnlockAndContinue={() => {
+              const target = lockedProGame;
+              persistProUnlocked(true);
+              setLockedProGame(null);
+              setSetupGame(target);
+            }}
+          />
         )}
 
         {setupGame && (

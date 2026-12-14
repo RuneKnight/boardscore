@@ -1,0 +1,42 @@
+{
+  "gameId": "azul",
+  "title": { "ko": "아줄", "en": "Azul" },
+  "subtitle": { "ko": "포르투갈 아줄레주 타일 드래프팅", "en": "Portuguese Tile Drafting" },
+  "accentColor": "#0369A1",
+  "icon": "Grid3x3",
+  "playerRange": { "min": 2, "max": 4 },
+  "isPro": false,
+  "categories": [
+    {
+      "id": "wall_score",
+      "label": { "ko": "라운드 벽면 점수", "en": "Wall Placement Score" },
+      "icon": "Grid3x3",
+      "color": "#0284C7",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "end_bonus",
+      "label": { "ko": "종료 보너스 세트", "en": "End-Game Bonuses" },
+      "icon": "Sparkles",
+      "color": "#B45309",
+      "type": "formula",
+      "subInputs": [
+        { "key": "rows", "label": { "ko": "완성 가로줄 (+2)", "en": "Complete Rows (+2)" }, "min": 0, "max": 5 },
+        { "key": "columns", "label": { "ko": "완성 세로줄 (+7)", "en": "Complete Columns (+7)" }, "min": 0, "max": 5 },
+        { "key": "colors", "label": { "ko": "동일색 5개 (+10)", "en": "All 5 of a Color (+10)" }, "min": 0, "max": 5 }
+      ],
+      "formulaId": "azul_bonus_set"
+    },
+    {
+      "id": "floor_penalty",
+      "label": { "ko": "바닥선 감점", "en": "Floor Line Penalty" },
+      "icon": "MinusCircle",
+      "color": "#B91C1C",
+      "type": "counter",
+      "min": -50,
+      "max": 0
+    }
+  ],
+  "tieBreaker": ["end_bonus"]
+}

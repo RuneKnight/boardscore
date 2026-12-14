@@ -1,0 +1,62 @@
+{
+  "gameId": "catan",
+  "title": { "ko": "카탄", "en": "Catan" },
+  "subtitle": { "ko": "자원 교역과 섬 개척", "en": "Island Trading & Settlement" },
+  "accentColor": "#D97706",
+  "icon": "Hexagon",
+  "playerRange": { "min": 3, "max": 4 },
+  "isPro": true,
+  "expansions": [
+    { "id": "seafarers", "label": { "ko": "항해사 확장", "en": "Seafarers" }, "isPro": true }
+  ],
+  "categories": [
+    {
+      "id": "buildings",
+      "label": { "ko": "개척지 & 도시", "en": "Settlements & Cities" },
+      "icon": "Home",
+      "color": "#B45309",
+      "type": "formula",
+      "subInputs": [
+        { "key": "settlements", "label": { "ko": "마을 (개당 1점)", "en": "Settlements (1 pt)" }, "min": 0, "max": 5 },
+        { "key": "cities", "label": { "ko": "도시 (개당 2점)", "en": "Cities (2 pts)" }, "min": 0, "max": 4 }
+      ],
+      "formulaId": "catan_settlements"
+    },
+    {
+      "id": "longest_road",
+      "label": { "ko": "최장 교역로 (+2)", "en": "Longest Road" },
+      "icon": "Route",
+      "color": "#92400E",
+      "type": "counter",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "id": "largest_army",
+      "label": { "ko": "최강 기사단 (+2)", "en": "Largest Army" },
+      "icon": "Shield",
+      "color": "#B91C1C",
+      "type": "counter",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "id": "vp_cards",
+      "label": { "ko": "발전 카드 승점", "en": "Victory Point Cards" },
+      "icon": "Star",
+      "color": "#2563EB",
+      "type": "counter",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "id": "seafarers_bonus",
+      "label": { "ko": "신대륙 개척 보너스", "en": "Seafarers Bonus" },
+      "icon": "Waves",
+      "color": "#0284C7",
+      "type": "counter",
+      "min": 0,
+      "requiresExpansion": "seafarers"
+    }
+  ]
+}

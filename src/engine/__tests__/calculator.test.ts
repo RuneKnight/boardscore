@@ -407,13 +407,12 @@ describe('BoardScore Scoring Engine', () => {
     });
   });
 
-  describe('Phase 1 game JSON integrity', () => {
+  describe('Bundled game JSON integrity', () => {
     it('validates all bundled games have valid categories, formulas, and tieBreakers', () => {
-      expect(GAMES.map((g) => g.gameId)).toEqual([
-        '7-wonders',
-        'wingspan',
-        'cascadia',
-      ]);
+      expect(GAMES.length).toBe(15);
+      expect(GAMES.map((g) => g.gameId)).toEqual(
+        expect.arrayContaining(['7-wonders', 'wingspan', 'cascadia']),
+      );
 
       for (const game of GAMES) {
         const categoryIds = new Set(game.categories.map((c) => c.id));

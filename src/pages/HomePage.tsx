@@ -6,6 +6,8 @@ import {
   Fingerprint,
   Globe,
   Hash,
+  Lock,
+  LockOpen,
   Search,
   Star,
   Trophy,
@@ -20,8 +22,10 @@ interface HomePageProps {
   games: GameConfig[];
   recentMatches: MatchRecord[];
   favoriteGameIds: string[];
+  proUnlocked: boolean;
   lang: Language;
   onToggleLang: () => void;
+  onToggleProUnlocked: () => void;
   onToggleFavorite: (gameId: string) => void;
   onSelectGame: (game: GameConfig) => void;
   onOpenTool: (tool: MiniToolId) => void;
@@ -37,12 +41,16 @@ const PLAYER_FILTERS = [
   { label: { ko: '5+인', en: '5P+' }, value: 5 },
 ];
 
+type TierFilter = 'all' | 'free' | 'pro';
+
 export function HomePage({
   games,
   recentMatches,
   favoriteGameIds,
+  proUnlocked,
   lang,
   onToggleLang,
+  onToggleProUnlocked,
   onToggleFavorite,
   onSelectGame,
   onOpenTool,
@@ -50,6 +58,7 @@ export function HomePage({
 }: HomePageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [playerFilter, setPlayerFilter] = useState<number | null>(null);
+  const [tierFilter, setTierFilter] = useState<TierFilter>('all');
 
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -69,9 +78,16 @@ export function HomePage({
             : playerFilter >= game.playerRange.min &&
               playerFilter <= game.playerRange.max;
 
-      return matchesQuery && matchesPlayers;
+      const matchesTier =
+        tierFilter === 'all'
+          ? true
+          : tierFilter === 'free'
+            ? !game.isPro
+            : game.isPro;
+
+      return matchesQuery && matchesPlayers && matchesTier;
     });
-  }, [games, searchQuery, playerFilter]);
+  }, [games, searchQuery, playerFilter, tierFilter]);
 
   const quickAccessGames = useMemo(() => {
     const orderedIds: string[] = [];
@@ -84,7 +100,7 @@ export function HomePage({
     const resolved = orderedIds
       .map((id) => games.find((g) => g.gameId === id))
       .filter((g): g is GameConfig => Boolean(g));
-    return resolved.length > 0 ? resolved : games;
+    return resolved.length > 0 ? resolved : games.slice(0, 5);
   }, [favoriteGameIds, recentMatches, games]);
 
   const quickTools: {
@@ -112,6 +128,9 @@ export function HomePage({
       icon: Hash,
     },
   ];
+
+  const freeCount = games.filter((g) => !g.isPro).length;
+  const proCount = games.filter((g) => g.isPro).length;
 
   return (
     <div className="flex min-h-dvh flex-col wood-oak-canvas pb-24">
@@ -205,6 +224,7 @@ export function HomePage({
           <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
             {quickAccessGames.map((game) => {
               const isFav = favoriteGameIds.includes(game.gameId);
+              const isLocked = game.isPro && !proUnlocked;
               return (
                 <div
                   key={game.gameId}
@@ -251,7 +271,8 @@ export function HomePage({
                     </p>
                     <p className="mt-0.5 text-[11px] font-medium text-[#d4bc92]">
                       {game.playerRange.min}~{game.playerRange.max}
-                      {lang === 'ko' ? '인 · 점수 계산' : 'P · Score'}
+                      {lang === 'ko' ? '인' : 'P'}
+                      {isLocked ? ' · PRO' : lang === 'ko' ? ' · 점수 계산' : ' · Score'}
                     </p>
                   </button>
                 </div>
@@ -260,19 +281,73 @@ export function HomePage({
           </div>
         </section>
 
-        {/* 지원 게임 원장 (단일 리넨 스코어패드 시트 — 과도한 중첩 카드 제거) */}
+        {/* MVP 테스트용 Pro 잠금 해제 스위치 바 */}
+        <section>
+          <button
+            id="pro-unlock-toggle-btn"
+            type="button"
+            onClick={onToggleProUnlocked}
+            className={`flex min-h-[52px] w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${
+              proUnlocked
+                ? 'border-[#8fa98d] bg-[#e5efe2] text-[#1f4230]'
+                : 'linen-sheet text-[#3b281a]'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <span
+                className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                  proUnlocked
+                    ? 'bg-[#2d5c45] text-[#f6f1e4]'
+                    : 'bg-[#e6d5b5] text-[#7a5018]'
+                }`}
+              >
+                {proUnlocked ? <LockOpen size={16} /> : <Lock size={16} />}
+              </span>
+              <div>
+                <p className="text-xs font-extrabold">
+                  {lang === 'ko'
+                    ? proUnlocked
+                      ? 'MVP 테스트: Pro 10종 잠금 해제됨'
+                      : 'MVP 테스트: Pro 10종 무료 체험하기'
+                    : proUnlocked
+                      ? 'MVP Test: All 10 Pro Games Unlocked'
+                      : 'MVP Test: Unlock All 10 Pro Games'}
+                </p>
+                <p className="text-[10px] opacity-75">
+                  {lang === 'ko'
+                    ? '아그리콜라 · 아크 노바 · 테라포밍 마스 등 전체 15종'
+                    : 'Agricola, Ark Nova, Terraforming Mars & more'}
+                </p>
+              </div>
+            </div>
+
+            <div
+              className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                proUnlocked ? 'bg-[#2d5c45]' : 'bg-[#cbb695]'
+              }`}
+            >
+              <div
+                className={`h-5 w-5 rounded-full bg-[#fbf7ee] shadow-xs transition-transform ${
+                  proUnlocked ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </div>
+          </button>
+        </section>
+
+        {/* 지원 게임 15종 원장 */}
         <section className="space-y-3">
           <div className="flex items-center justify-between px-0.5">
             <h2 className="font-serif-display text-sm font-bold text-[#2b1b10]">
               {lang === 'ko' ? '지원 보드게임 목록' : 'Supported Games'}
             </h2>
-            <span className="text-xs font-bold text-[#67503d]">
-              {filteredGames.length}
-              {lang === 'ko' ? '종' : ' games'}
+            <span className="text-xs font-bold tabular-nums text-[#67503d]">
+              {filteredGames.length} / {games.length}
+              {lang === 'ko' ? '종' : ''}
             </span>
           </div>
 
-          {/* 검색 & 인원 필터 */}
+          {/* 검색 입력 */}
           <div className="relative">
             <Search
               size={16}
@@ -285,11 +360,47 @@ export function HomePage({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
                 lang === 'ko'
-                  ? '게임명 검색 (세븐원더스, 윙스팬, 캐스캐디아)'
-                  : 'Search game title...'
+                  ? '15종 보드게임 검색 (예: 아그리콜라, 아크 노바)'
+                  : 'Search 15 games (e.g. Agricola, Ark Nova)'
               }
               className="min-h-[44px] w-full rounded-xl border border-[#c3ad8b] bg-[#f9f3e6] pl-10 pr-4 text-sm text-[#24170f] placeholder:text-[#967d62] shadow-inner focus:border-[#8c5d23] focus:outline-none"
             />
+          </div>
+
+          {/* 무료/Pro 티어 필터 + 인원 필터 */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="grid grid-cols-3 gap-1">
+              {(
+                [
+                  {
+                    id: 'all',
+                    label: lang === 'ko' ? `전체 ${games.length}` : `All ${games.length}`,
+                  },
+                  {
+                    id: 'free',
+                    label: lang === 'ko' ? `무료 ${freeCount}` : `Free ${freeCount}`,
+                  },
+                  {
+                    id: 'pro',
+                    label: `Pro ${proCount}`,
+                  },
+                ] as const
+              ).map((tier) => (
+                <button
+                  key={tier.id}
+                  id={`tier-filter-${tier.id}`}
+                  type="button"
+                  onClick={() => setTierFilter(tier.id)}
+                  className={`min-h-[36px] rounded-lg px-2.5 text-[11px] font-extrabold whitespace-nowrap ${
+                    tierFilter === tier.id
+                      ? 'wood-btn-brass'
+                      : 'wood-btn-secondary'
+                  }`}
+                >
+                  {tier.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
@@ -300,7 +411,7 @@ export function HomePage({
                   key={filter.label.en}
                   type="button"
                   onClick={() => setPlayerFilter(filter.value)}
-                  className={`min-h-[38px] shrink-0 rounded-lg px-3.5 text-xs font-bold ${
+                  className={`min-h-[36px] shrink-0 rounded-lg px-3 text-xs font-bold ${
                     active ? 'wood-btn-primary' : 'wood-btn-secondary'
                   }`}
                 >
@@ -317,6 +428,7 @@ export function HomePage({
                 (c) => !c.requiresExpansion,
               ).length;
               const expansionCount = game.expansions?.length ?? 0;
+              const isLocked = game.isPro && !proUnlocked;
 
               return (
                 <button
@@ -324,23 +436,38 @@ export function HomePage({
                   id={`game-card-${game.gameId}`}
                   type="button"
                   onClick={() => onSelectGame(game)}
-                  className="flex min-h-[78px] w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-[#efe4ce]/65 active:bg-[#e8d9bc]"
+                  className="flex min-h-[76px] w-full items-center gap-3.5 px-4 py-3 text-left transition hover:bg-[#efe4ce]/65 active:bg-[#e8d9bc]"
                 >
                   <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#fffaf0] shadow-xs"
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#fffaf0] shadow-xs ${
+                      isLocked ? 'opacity-75' : ''
+                    }`}
                     style={{ backgroundColor: game.accentColor ?? '#6e482b' }}
                   >
                     <GameIcon name={game.icon} size={22} />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex items-center gap-1.5">
                       <h3 className="font-serif-display truncate text-base font-bold text-[#24170f]">
                         {game.title[lang]}
                       </h3>
+                      {game.isPro && (
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-extrabold ${
+                            proUnlocked
+                              ? 'border border-[#8fa98d] bg-[#e5efe2] text-[#224634]'
+                              : 'border border-[#b78738]/45 bg-[#ecdab4] text-[#6d4512]'
+                          }`}
+                        >
+                          {isLocked && <Lock size={9} />}
+                          PRO
+                        </span>
+                      )}
                       <span className="shrink-0 text-[11px] font-semibold text-[#856a4f]">
-                        {game.playerRange.min}~{game.playerRange.max}
-                        {lang === 'ko' ? '인' : 'P'}
+                        {game.playerRange.min === game.playerRange.max
+                          ? `${game.playerRange.min}${lang === 'ko' ? '인' : 'P'}`
+                          : `${game.playerRange.min}~${game.playerRange.max}${lang === 'ko' ? '인' : 'P'}`}
                       </span>
                     </div>
 
@@ -354,23 +481,30 @@ export function HomePage({
                       <span className="inline-flex items-center gap-1">
                         <Users size={11} />
                         {lang === 'ko'
-                          ? `${baseCategoriesCount}개 점수 항목`
-                          : `${baseCategoriesCount} categories`}
+                          ? `${baseCategoriesCount}개 항목`
+                          : `${baseCategoriesCount} items`}
                       </span>
                       {expansionCount > 0 && (
                         <>
                           <span>·</span>
                           <span className="text-[#8a5b1e]">
                             {lang === 'ko'
-                              ? `확장팩 ${expansionCount}종 지원`
-                              : `${expansionCount} expansion(s)`}
+                              ? `확장 ${expansionCount}종`
+                              : `${expansionCount} exp`}
                           </span>
                         </>
                       )}
                     </div>
                   </div>
 
-                  <ChevronRight size={18} className="shrink-0 text-[#9c8265]" />
+                  {isLocked ? (
+                    <Lock size={16} className="shrink-0 text-[#9c7333]" />
+                  ) : (
+                    <ChevronRight
+                      size={18}
+                      className="shrink-0 text-[#9c8265]"
+                    />
+                  )}
                 </button>
               );
             })}

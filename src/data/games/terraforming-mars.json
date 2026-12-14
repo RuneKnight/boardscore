@@ -1,0 +1,74 @@
+{
+  "gameId": "terraforming-mars",
+  "title": { "ko": "테라포밍 마스", "en": "Terraforming Mars" },
+  "subtitle": { "ko": "화성 개척 기업 엔진 빌딩", "en": "Mars Corporation Engine Building" },
+  "accentColor": "#C2410C",
+  "icon": "Rocket",
+  "playerRange": { "min": 1, "max": 5 },
+  "isPro": true,
+  "expansions": [
+    { "id": "turmoil", "label": { "ko": "격동 확장", "en": "Turmoil" }, "isPro": true }
+  ],
+  "categories": [
+    {
+      "id": "tr",
+      "label": { "ko": "테라포밍 등급 (TR)", "en": "Terraforming Rating" },
+      "icon": "Rocket",
+      "color": "#C2410C",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "milestones",
+      "label": { "ko": "이정표 (Milestones)", "en": "Milestones" },
+      "icon": "Flag",
+      "color": "#B45309",
+      "type": "counter",
+      "min": 0,
+      "max": 15
+    },
+    {
+      "id": "awards",
+      "label": { "ko": "기업상 (Awards)", "en": "Awards" },
+      "icon": "Trophy",
+      "color": "#CA8A04",
+      "type": "counter",
+      "min": 0,
+      "max": 15
+    },
+    {
+      "id": "greenery",
+      "label": { "ko": "녹지 타일", "en": "Greenery Tiles" },
+      "icon": "Trees",
+      "color": "#15803D",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "cities",
+      "label": { "ko": "도시 인접 녹지", "en": "City Adjacency" },
+      "icon": "Building2",
+      "color": "#475569",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "cards",
+      "label": { "ko": "카드 & 자원 승점", "en": "Card VP" },
+      "icon": "Layers",
+      "color": "#2563EB",
+      "type": "counter",
+      "min": -20
+    },
+    {
+      "id": "turmoil_score",
+      "label": { "ko": "격동 의회/사건 점수", "en": "Turmoil Adjustment" },
+      "icon": "Landmark",
+      "color": "#7C3AED",
+      "type": "counter",
+      "min": -10,
+      "requiresExpansion": "turmoil"
+    }
+  ],
+  "tieBreaker": ["tr", "greenery"]
+}

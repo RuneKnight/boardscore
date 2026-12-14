@@ -1,0 +1,158 @@
+{
+  "gameId": "agricola",
+  "title": { "ko": "아그리콜라", "en": "Agricola" },
+  "subtitle": { "ko": "농장 경영 일꾼 놓기", "en": "Farmstead Worker Placement" },
+  "accentColor": "#4D7C0F",
+  "icon": "Tractor",
+  "playerRange": { "min": 1, "max": 4 },
+  "isPro": true,
+  "categories": [
+    {
+      "id": "fields",
+      "label": { "ko": "밭", "en": "Fields" },
+      "icon": "Wheat",
+      "color": "#CA8A04",
+      "type": "lookup",
+      "min": 0,
+      "table": [
+        { "min": 0, "max": 1, "points": -1 },
+        { "min": 2, "max": 2, "points": 1 },
+        { "min": 3, "max": 3, "points": 2 },
+        { "min": 4, "max": 4, "points": 3 },
+        { "min": 5, "max": 99, "points": 4 }
+      ]
+    },
+    {
+      "id": "pastures",
+      "label": { "ko": "목장", "en": "Pastures" },
+      "icon": "Fence",
+      "color": "#15803D",
+      "type": "lookup",
+      "min": 0,
+      "table": [
+        { "min": 0, "max": 0, "points": -1 },
+        { "min": 1, "max": 1, "points": 1 },
+        { "min": 2, "max": 2, "points": 2 },
+        { "min": 3, "max": 3, "points": 3 },
+        { "min": 4, "max": 99, "points": 4 }
+      ]
+    },
+    {
+      "id": "grain",
+      "label": { "ko": "곡식", "en": "Grain" },
+      "icon": "Sprout",
+      "color": "#D97706",
+      "type": "lookup",
+      "min": 0,
+      "table": [
+        { "min": 0, "max": 0, "points": -1 },
+        { "min": 1, "max": 3, "points": 1 },
+        { "min": 4, "max": 5, "points": 2 },
+        { "min": 6, "max": 7, "points": 3 },
+        { "min": 8, "max": 99, "points": 4 }
+      ]
+    },
+    {
+      "id": "vegetables",
+      "label": { "ko": "채소", "en": "Vegetables" },
+      "icon": "Carrot",
+      "color": "#EA580C",
+      "type": "lookup",
+      "min": 0,
+      "table": [
+        { "min": 0, "max": 0, "points": -1 },
+        { "min": 1, "max": 1, "points": 1 },
+        { "min": 2, "max": 2, "points": 2 },
+        { "min": 3, "max": 3, "points": 3 },
+        { "min": 4, "max": 99, "points": 4 }
+      ]
+    },
+    {
+      "id": "sheep",
+      "label": { "ko": "양", "en": "Sheep" },
+      "icon": "PawPrint",
+      "color": "#64748B",
+      "type": "lookup",
+      "min": 0,
+      "table": [
+        { "min": 0, "max": 0, "points": -1 },
+        { "min": 1, "max": 3, "points": 1 },
+        { "min": 4, "max": 5, "points": 2 },
+        { "min": 6, "max": 7, "points": 3 },
+        { "min": 8, "max": 99, "points": 4 }
+      ]
+    },
+    {
+      "id": "boar",
+      "label": { "ko": "멧돼지", "en": "Wild Boar" },
+      "icon": "Footprints",
+      "color": "#78350F",
+      "type": "lookup",
+      "min": 0,
+      "table": [
+        { "min": 0, "max": 0, "points": -1 },
+        { "min": 1, "max": 2, "points": 1 },
+        { "min": 3, "max": 4, "points": 2 },
+        { "min": 5, "max": 6, "points": 3 },
+        { "min": 7, "max": 99, "points": 4 }
+      ]
+    },
+    {
+      "id": "cattle",
+      "label": { "ko": "소", "en": "Cattle" },
+      "icon": "Tractor",
+      "color": "#92400E",
+      "type": "lookup",
+      "min": 0,
+      "table": [
+        { "min": 0, "max": 0, "points": -1 },
+        { "min": 1, "max": 1, "points": 1 },
+        { "min": 2, "max": 3, "points": 2 },
+        { "min": 4, "max": 5, "points": 3 },
+        { "min": 6, "max": 99, "points": 4 }
+      ]
+    },
+    {
+      "id": "unused_spaces",
+      "label": { "ko": "빈 농장 칸 (-1/칸)", "en": "Unused Spaces" },
+      "icon": "Square",
+      "color": "#B91C1C",
+      "type": "counter",
+      "min": -15,
+      "max": 0
+    },
+    {
+      "id": "fenced_stables",
+      "label": { "ko": "울타리 안 마구간", "en": "Fenced Stables" },
+      "icon": "Home",
+      "color": "#7C2D12",
+      "type": "counter",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "id": "rooms",
+      "label": { "ko": "흙/돌집 방 점수", "en": "Clay/Stone Rooms" },
+      "icon": "Building",
+      "color": "#57534E",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "family_members",
+      "label": { "ko": "가족 구성원 (3점/명)", "en": "Family Members" },
+      "icon": "Users",
+      "color": "#2563EB",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "card_bonus",
+      "label": { "ko": "설비·카드 및 구걸 감점", "en": "Cards & Begging" },
+      "icon": "Award",
+      "color": "#7C3AED",
+      "type": "counter",
+      "min": -30
+    }
+  ]
+}

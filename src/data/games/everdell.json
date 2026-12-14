@@ -1,0 +1,64 @@
+{
+  "gameId": "everdell",
+  "title": { "ko": "에버델", "en": "Everdell" },
+  "subtitle": { "ko": "숲속 동물 마을 건설", "en": "Woodland Critter City Building" },
+  "accentColor": "#166534",
+  "icon": "Flower2",
+  "playerRange": { "min": 1, "max": 4 },
+  "isPro": true,
+  "expansions": [
+    { "id": "pearlbrook", "label": { "ko": "펄브룩 확장", "en": "Pearlbrook" }, "isPro": true }
+  ],
+  "categories": [
+    {
+      "id": "base_cards",
+      "label": { "ko": "카드 기본 점수", "en": "Base Card Points" },
+      "icon": "Layers",
+      "color": "#166534",
+      "type": "counter",
+      "min": -10
+    },
+    {
+      "id": "prosperity",
+      "label": { "ko": "번영(보라) 보너스", "en": "Prosperity Bonuses" },
+      "icon": "Sparkles",
+      "color": "#7C3AED",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "events",
+      "label": { "ko": "기본·특별 이벤트", "en": "Events" },
+      "icon": "Flag",
+      "color": "#B45309",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "journey",
+      "label": { "ko": "여정 (Journey)", "en": "Journey" },
+      "icon": "Compass",
+      "color": "#0369A1",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "point_tokens",
+      "label": { "ko": "점수 토큰", "en": "Point Tokens" },
+      "icon": "Coins",
+      "color": "#CA8A04",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "wonders_pearlbrook",
+      "label": { "ko": "펄브룩 불가사의·진주", "en": "Pearlbrook Wonders" },
+      "icon": "Gem",
+      "color": "#0D9488",
+      "type": "counter",
+      "min": 0,
+      "requiresExpansion": "pearlbrook"
+    }
+  ],
+  "tieBreaker": ["events"]
+}

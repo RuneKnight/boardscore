@@ -1,0 +1,40 @@
+{
+  "gameId": "patchwork",
+  "title": { "ko": "패치워크", "en": "Patchwork" },
+  "subtitle": { "ko": "2인 전용 퀼트 폴리오미노 퍼즐", "en": "2-Player Quilt Polyomino Puzzle" },
+  "accentColor": "#9D174D",
+  "icon": "Scissors",
+  "playerRange": { "min": 2, "max": 2 },
+  "isPro": true,
+  "categories": [
+    {
+      "id": "buttons",
+      "label": { "ko": "보유 단추", "en": "Buttons" },
+      "icon": "Coins",
+      "color": "#0284C7",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "special_tile",
+      "label": { "ko": "7×7 완성 보너스 (+7)", "en": "7×7 Bonus Tile (+7)" },
+      "icon": "Trophy",
+      "color": "#B45309",
+      "type": "counter",
+      "min": 0,
+      "max": 7
+    },
+    {
+      "id": "empty_spaces",
+      "label": { "ko": "빈 칸 감점 (-2/칸)", "en": "Empty Spaces (-2 each)" },
+      "icon": "Square",
+      "color": "#B91C1C",
+      "type": "formula",
+      "subInputs": [
+        { "key": "empty_spaces", "label": { "ko": "남은 빈 칸 수", "en": "Remaining Empty Spaces" }, "min": 0, "max": 81 }
+      ],
+      "formulaId": "patchwork_empty_penalty"
+    }
+  ],
+  "tieBreaker": ["buttons"]
+}

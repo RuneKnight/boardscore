@@ -1,0 +1,46 @@
+{
+  "gameId": "ticket-to-ride",
+  "title": { "ko": "티켓 투 라이드", "en": "Ticket to Ride" },
+  "subtitle": { "ko": "대륙 횡단 철도 네트워크 연결", "en": "Cross-Country Railway Network" },
+  "accentColor": "#B91C1C",
+  "icon": "TrainFront",
+  "playerRange": { "min": 2, "max": 5 },
+  "isPro": true,
+  "categories": [
+    {
+      "id": "routes",
+      "label": { "ko": "철도 노선 점수", "en": "Claimed Routes" },
+      "icon": "TrainFront",
+      "color": "#B91C1C",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "completed_tickets",
+      "label": { "ko": "완성 목적지 티켓", "en": "Completed Tickets" },
+      "icon": "Ticket",
+      "color": "#15803D",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "failed_tickets",
+      "label": { "ko": "미완성 티켓 감점", "en": "Failed Tickets" },
+      "icon": "MinusCircle",
+      "color": "#991B1B",
+      "type": "counter",
+      "min": -100,
+      "max": 0
+    },
+    {
+      "id": "longest_route",
+      "label": { "ko": "최장 연속 노선 보너스", "en": "Longest Continuous Path" },
+      "icon": "Route",
+      "color": "#B45309",
+      "type": "counter",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "tieBreaker": ["completed_tickets", "longest_route"]
+}

@@ -1,0 +1,101 @@
+{
+  "gameId": "7-wonders-duel",
+  "title": { "ko": "세븐원더스 듀얼", "en": "7 Wonders Duel" },
+  "subtitle": { "ko": "2인 전용 고대 문명 대결", "en": "2-Player Ancient Civilization Duel" },
+  "accentColor": "#9A3412",
+  "icon": "Swords",
+  "playerRange": { "min": 2, "max": 2 },
+  "isPro": true,
+  "expansions": [
+    { "id": "pantheon", "label": { "ko": "판테온", "en": "Pantheon" }, "isPro": true },
+    { "id": "agora", "label": { "ko": "아고라", "en": "Agora" }, "isPro": true }
+  ],
+  "categories": [
+    {
+      "id": "civilian",
+      "label": { "ko": "시민 건물 (파랑)", "en": "Civilian Buildings" },
+      "icon": "Building2",
+      "color": "#2563EB",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "science",
+      "label": { "ko": "과학 건물 (초록)", "en": "Scientific Buildings" },
+      "icon": "FlaskConical",
+      "color": "#16A34A",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "commercial",
+      "label": { "ko": "상업 건물 (노랑)", "en": "Commercial Buildings" },
+      "icon": "Store",
+      "color": "#D97706",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "guilds",
+      "label": { "ko": "길드 (보라)", "en": "Guilds" },
+      "icon": "Users",
+      "color": "#7C3AED",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "wonders",
+      "label": { "ko": "불가사의", "en": "Wonders" },
+      "icon": "Landmark",
+      "color": "#A16207",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "progress_tokens",
+      "label": { "ko": "진보 토큰", "en": "Progress Tokens" },
+      "icon": "Sparkles",
+      "color": "#0D9488",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "treasury",
+      "label": { "ko": "보유 동전", "en": "Treasury" },
+      "icon": "Coins",
+      "color": "#CA8A04",
+      "type": "ratio",
+      "unitPerPoint": 3,
+      "rounding": "floor",
+      "min": 0
+    },
+    {
+      "id": "military",
+      "label": { "ko": "군사 트랙", "en": "Military Track" },
+      "icon": "Swords",
+      "color": "#DC2626",
+      "type": "counter",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "pantheon_score",
+      "label": { "ko": "신전 & 신화 점수", "en": "Pantheon" },
+      "icon": "Crown",
+      "color": "#9333EA",
+      "type": "counter",
+      "min": 0,
+      "requiresExpansion": "pantheon"
+    },
+    {
+      "id": "agora_score",
+      "label": { "ko": "원로원 지배력", "en": "Agora Senate" },
+      "icon": "Scroll",
+      "color": "#475569",
+      "type": "counter",
+      "min": 0,
+      "requiresExpansion": "agora"
+    }
+  ],
+  "tieBreaker": ["civilian"]
+}
