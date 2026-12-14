@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus, Sparkles, Users, X } from 'lucide-react';
+import { Check, Layers, Plus, Users, X } from 'lucide-react';
 import type { GameConfig, Language, Player } from '../engine/types';
 import { GameIcon } from './common/GameIcon';
 
@@ -78,179 +78,184 @@ export function PlayerSetupSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#180e07]/65 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-t-3xl bg-white p-5 pb-7 shadow-2xl"
+        className="linen-sheet w-full max-w-md overflow-hidden rounded-t-3xl border-b-0 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-200" />
+        {/* 월넛 상단 프레임 헤더 */}
+        <div className="wood-walnut-surface border-b border-[#b78738]/45 px-5 pb-4 pt-3 text-[#f7eedb]">
+          <div className="mx-auto mb-3 h-1 w-12 rounded-full bg-[#dfc084]/45" />
 
-        <div className="mb-5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div
-              className="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-sm"
-              style={{ backgroundColor: game.accentColor ?? '#4F46E5' }}
-            >
-              <GameIcon name={game.icon} size={22} />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 text-[#fffaf0] shadow-sm"
+                style={{ backgroundColor: game.accentColor ?? '#6e482b' }}
+              >
+                <GameIcon name={game.icon} size={22} />
+              </div>
+              <div>
+                <h2 className="font-serif-display text-lg font-bold">
+                  {game.title[lang]}
+                </h2>
+                <p className="text-xs text-[#dfc084]">
+                  {lang === 'ko'
+                    ? `권장 인원 ${game.playerRange.min}~${game.playerRange.max}명`
+                    : `${game.playerRange.min}–${game.playerRange.max} Players`}
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-extrabold text-slate-900">
-                {game.title[lang]}
-              </h2>
-              <p className="text-xs text-slate-500">
-                {lang === 'ko'
-                  ? `권장 인원 ${game.playerRange.min}~${game.playerRange.max}명`
-                  : `${game.playerRange.min}-${game.playerRange.max} Players`}
-              </p>
-            </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={lang === 'ko' ? '닫기' : 'Close'}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-slate-100 text-slate-600 transition active:scale-95"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* 플레이어 선택 */}
-        <div className="mb-5">
-          <div className="mb-2.5 flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
-              <Users size={16} className="text-indigo-600" />
-              {lang === 'ko' ? '함께할 플레이어 선택' : 'Select Players'}
-            </span>
-            <span
-              className={`text-xs font-semibold ${
-                isCountValid ? 'text-emerald-600' : 'text-amber-600'
-              }`}
-            >
-              {selectedPlayers.length} / {game.playerRange.max}
-              {lang === 'ko' ? '명' : ''}
-            </span>
-          </div>
-
-          <div className="mb-3 flex flex-wrap gap-2">
-            {players.map((player) => {
-              const selected = selectedIds.includes(player.id);
-              const orderIndex = selectedIds.indexOf(player.id);
-              return (
-                <button
-                  key={player.id}
-                  type="button"
-                  onClick={() => togglePlayer(player.id)}
-                  className={`flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition active:scale-95 ${
-                    selected
-                      ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  {selected ? (
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-xs font-bold">
-                      {orderIndex + 1}
-                    </span>
-                  ) : (
-                    <Check size={14} className="opacity-30" />
-                  )}
-                  <span>{player.name}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <form onSubmit={handleAddPlayer} className="flex gap-2">
-            <input
-              type="text"
-              value={newPlayerName}
-              onChange={(e) => setNewPlayerName(e.target.value)}
-              placeholder={
-                lang === 'ko'
-                  ? '새 플레이어 이름 추가...'
-                  : 'Add new player name...'
-              }
-              maxLength={16}
-              className="min-h-[44px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
-            />
             <button
-              type="submit"
-              disabled={!newPlayerName.trim() || isAdding}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl bg-slate-900 px-3.5 text-sm font-semibold text-white transition active:scale-95 disabled:opacity-40"
+              id="setup-close-btn"
+              type="button"
+              onClick={onClose}
+              aria-label={lang === 'ko' ? '닫기' : 'Close'}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#c59b52]/30 bg-black/20 text-[#f7eedb] transition active:scale-95"
             >
-              <Plus size={16} />
-              <span>{lang === 'ko' ? '추가' : 'Add'}</span>
+              <X size={20} />
             </button>
-          </form>
+          </div>
         </div>
 
-        {/* 확장팩 토글 */}
-        {game.expansions && game.expansions.length > 0 && (
-          <div className="mb-6">
-            <div className="mb-2 flex items-center gap-1.5 text-sm font-bold text-slate-800">
-              <Sparkles size={16} className="text-amber-500" />
-              <span>{lang === 'ko' ? '확장팩 포함' : 'Expansions'}</span>
+        <div className="p-5 pb-7">
+          {/* 플레이어 선택 */}
+          <div className="mb-5">
+            <div className="mb-2.5 flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-sm font-extrabold text-[#24170f]">
+                <Users size={15} className="text-[#8c5d23]" />
+                {lang === 'ko' ? '함께할 플레이어 선택' : 'Select Players'}
+              </span>
+              <span
+                className={`text-xs font-extrabold tabular-nums ${
+                  isCountValid ? 'text-[#2d5c45]' : 'text-[#a93f2e]'
+                }`}
+              >
+                {selectedPlayers.length} / {game.playerRange.max}
+                {lang === 'ko' ? '명' : ''}
+              </span>
             </div>
-            <div className="space-y-2">
-              {game.expansions.map((exp) => {
-                const enabled = expansionsUsed.includes(exp.id);
+
+            <div className="mb-3 flex flex-wrap gap-2">
+              {players.map((player) => {
+                const selected = selectedIds.includes(player.id);
+                const orderIndex = selectedIds.indexOf(player.id);
                 return (
                   <button
-                    key={exp.id}
+                    key={player.id}
                     type="button"
-                    onClick={() => toggleExpansion(exp.id)}
-                    className={`flex min-h-[48px] w-full items-center justify-between rounded-xl border px-3.5 text-left transition ${
-                      enabled
-                        ? 'border-indigo-300 bg-indigo-50/70'
-                        : 'border-slate-200 bg-white'
+                    onClick={() => togglePlayer(player.id)}
+                    className={`flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold ${
+                      selected ? 'wood-btn-primary' : 'wood-btn-secondary'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-800">
-                        {exp.label[lang]}
+                    {selected ? (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#dfc084]/25 text-xs font-extrabold text-[#f5d897]">
+                        {orderIndex + 1}
                       </span>
-                      {exp.isPro && (
-                        <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                          PRO · FREE MVP
-                        </span>
-                      )}
-                    </div>
-                    <div
-                      className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${
-                        enabled ? 'bg-indigo-600' : 'bg-slate-200'
-                      }`}
-                    >
-                      <div
-                        className={`h-5 w-5 rounded-full bg-white shadow-xs transition-transform ${
-                          enabled ? 'translate-x-5' : 'translate-x-0'
-                        }`}
-                      />
-                    </div>
+                    ) : (
+                      <Check size={14} className="opacity-35" />
+                    )}
+                    <span>{player.name}</span>
                   </button>
                 );
               })}
             </div>
+
+            <form onSubmit={handleAddPlayer} className="flex gap-2">
+              <input
+                type="text"
+                value={newPlayerName}
+                onChange={(e) => setNewPlayerName(e.target.value)}
+                placeholder={
+                  lang === 'ko'
+                    ? '새 플레이어 이름 추가...'
+                    : 'Add new player name...'
+                }
+                maxLength={16}
+                className="min-h-[44px] flex-1 rounded-lg border border-[#cbb695] bg-[#fdfaf2] px-3.5 text-sm text-[#24170f] placeholder:text-[#9a8268] focus:border-[#8c5d23] focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={!newPlayerName.trim() || isAdding}
+                className="wood-btn-primary flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3.5 text-sm font-bold disabled:opacity-40"
+              >
+                <Plus size={16} />
+                <span>{lang === 'ko' ? '추가' : 'Add'}</span>
+              </button>
+            </form>
           </div>
-        )}
 
-        {!isCountValid && (
-          <p className="mb-3 text-center text-xs font-medium text-amber-600">
-            {lang === 'ko'
-              ? `최소 ${game.playerRange.min}명 이상의 플레이어를 선택해주세요.`
-              : `Please select at least ${game.playerRange.min} player(s).`}
-          </p>
-        )}
+          {/* 확장팩 토글 */}
+          {game.expansions && game.expansions.length > 0 && (
+            <div className="mb-6">
+              <div className="mb-2 flex items-center gap-1.5 text-sm font-extrabold text-[#24170f]">
+                <Layers size={15} className="text-[#8c5d23]" />
+                <span>{lang === 'ko' ? '확장팩 포함' : 'Expansions'}</span>
+              </div>
+              <div className="space-y-2">
+                {game.expansions.map((exp) => {
+                  const enabled = expansionsUsed.includes(exp.id);
+                  return (
+                    <button
+                      key={exp.id}
+                      type="button"
+                      onClick={() => toggleExpansion(exp.id)}
+                      className={`flex min-h-[48px] w-full items-center justify-between rounded-xl border px-3.5 text-left transition ${
+                        enabled
+                          ? 'border-[#a87424] bg-[#f0e2c3]'
+                          : 'border-[#d6c4a6] bg-[#fbf7ee]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-[#24170f]">
+                          {exp.label[lang]}
+                        </span>
+                        {exp.isPro && (
+                          <span className="rounded border border-[#b78738]/40 bg-[#ead6ad] px-1.5 py-0.5 text-[10px] font-bold text-[#6e4815]">
+                            {lang === 'ko' ? '확장' : 'EXP'}
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${
+                          enabled ? 'bg-[#3b2516]' : 'bg-[#d4c2a3]'
+                        }`}
+                      >
+                        <div
+                          className={`h-5 w-5 rounded-full bg-[#fbf6ea] shadow-xs transition-transform ${
+                            enabled ? 'translate-x-5' : 'translate-x-0'
+                          }`}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
-        <button
-          type="button"
-          disabled={!isCountValid}
-          onClick={() => onStart(selectedPlayers, expansionsUsed)}
-          className="flex min-h-[52px] w-full items-center justify-center rounded-2xl bg-indigo-600 text-base font-bold text-white shadow-md shadow-indigo-600/20 transition active:scale-[0.99] disabled:bg-slate-300 disabled:shadow-none"
-        >
-          {lang === 'ko' ? '점수 계산 시작' : 'Start Scoring'}
-        </button>
+          {!isCountValid && (
+            <p className="mb-3 text-center text-xs font-bold text-[#a93f2e]">
+              {lang === 'ko'
+                ? `최소 ${game.playerRange.min}명 이상의 플레이어를 선택해주세요.`
+                : `Please select at least ${game.playerRange.min} player(s).`}
+            </p>
+          )}
+
+          <button
+            id="setup-start-scoring-btn"
+            type="button"
+            disabled={!isCountValid}
+            onClick={() => onStart(selectedPlayers, expansionsUsed)}
+            className="wood-btn-brass flex min-h-[52px] w-full items-center justify-center rounded-xl text-base font-extrabold disabled:opacity-40"
+          >
+            {lang === 'ko' ? '점수 계산 시작' : 'Start Scoring'}
+          </button>
+        </div>
       </div>
     </div>
   );

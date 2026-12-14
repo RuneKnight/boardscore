@@ -37,7 +37,7 @@ export function CounterInput({ category, value, onChange }: CounterInputProps) {
           onClick={() => applyDelta(-5)}
           disabled={!canDecrement}
           aria-label="-5"
-          className="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm font-semibold text-slate-600 transition active:scale-95 disabled:opacity-35"
+          className="wood-btn-secondary min-h-[44px] min-w-[44px] rounded-lg px-2.5 text-xs font-bold tabular-nums text-[#7c3526] disabled:opacity-35"
         >
           -5
         </button>
@@ -46,9 +46,9 @@ export function CounterInput({ category, value, onChange }: CounterInputProps) {
           onClick={() => applyDelta(-1)}
           disabled={!canDecrement}
           aria-label="-1"
-          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition active:scale-95 disabled:opacity-35"
+          className="wood-btn-secondary flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#3b281a] disabled:opacity-35"
         >
-          <Minus size={18} />
+          <Minus size={17} />
         </button>
       </div>
 
@@ -58,7 +58,7 @@ export function CounterInput({ category, value, onChange }: CounterInputProps) {
         value={value}
         onChange={(e) => handleDirectInput(e.target.value)}
         aria-label={category.label.ko}
-        className="min-h-[44px] w-20 rounded-xl border border-slate-200 bg-slate-50/80 text-center text-lg font-bold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+        className="font-serif-display min-h-[44px] w-20 rounded-lg border border-[#cab593] bg-[#fdfaf2] text-center text-lg font-black tabular-nums text-[#24170f] shadow-inner focus:border-[#8c5d23] focus:outline-none"
       />
 
       <div className="flex items-center gap-1.5">
@@ -67,17 +67,16 @@ export function CounterInput({ category, value, onChange }: CounterInputProps) {
           onClick={() => applyDelta(1)}
           disabled={!canIncrement}
           aria-label="+1"
-          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-white shadow-2xs transition active:scale-95 disabled:opacity-35"
-          style={{ backgroundColor: category.color }}
+          className="wood-btn-primary flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg disabled:opacity-35"
         >
-          <Plus size={18} />
+          <Plus size={17} />
         </button>
         <button
           type="button"
           onClick={() => applyDelta(5)}
           disabled={!canIncrement}
           aria-label="+5"
-          className="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm font-semibold text-slate-700 transition active:scale-95 disabled:opacity-35"
+          className="wood-btn-brass min-h-[44px] min-w-[44px] rounded-lg px-2.5 text-xs font-bold tabular-nums disabled:opacity-35"
         >
           +5
         </button>

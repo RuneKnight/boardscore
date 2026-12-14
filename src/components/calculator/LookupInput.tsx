@@ -34,16 +34,18 @@ export function LookupInput({
           onClick={() => applyDelta(-1)}
           disabled={!canDecrement}
           aria-label="-1"
-          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition active:scale-95 disabled:opacity-35"
+          className="wood-btn-secondary flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#3b281a] disabled:opacity-35"
         >
-          <Minus size={18} />
+          <Minus size={17} />
         </button>
 
         <div className="flex flex-1 flex-col items-center">
-          <span className="text-xs text-slate-500">
+          <span className="text-[11px] font-semibold text-[#755b44]">
             {lang === 'ko' ? '보유 수량' : 'Count'}
           </span>
-          <span className="text-lg font-bold text-slate-900">{value}</span>
+          <span className="font-serif-display text-lg font-black tabular-nums text-[#24170f]">
+            {value}
+          </span>
         </div>
 
         <button
@@ -51,10 +53,9 @@ export function LookupInput({
           onClick={() => applyDelta(1)}
           disabled={!canIncrement}
           aria-label="+1"
-          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-white shadow-2xs transition active:scale-95 disabled:opacity-35"
-          style={{ backgroundColor: category.color }}
+          className="wood-btn-primary flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg disabled:opacity-35"
         >
-          <Plus size={18} />
+          <Plus size={17} />
         </button>
       </div>
 
@@ -73,12 +74,9 @@ export function LookupInput({
                 key={`${range.min}-${range.max}-${idx}`}
                 type="button"
                 onClick={() => onChange(range.min)}
-                className={`min-h-[36px] rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                  active
-                    ? 'border-transparent text-white shadow-2xs'
-                    : 'border-slate-200 bg-slate-50 text-slate-600'
+                className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-bold tabular-nums transition ${
+                  active ? 'wood-btn-brass' : 'wood-btn-secondary'
                 }`}
-                style={active ? { backgroundColor: category.color } : undefined}
               >
                 {rangeText} → {range.points > 0 ? `+${range.points}` : range.points}
               </button>

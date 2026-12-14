@@ -1,9 +1,27 @@
 @import "tailwindcss";
 
+:root {
+  --wood-walnut: #2d1d12;
+  --wood-walnut-deep: #1e120a;
+  --wood-oak: #b88a58;
+  --wood-cedar: #6e482b;
+  --brass: #b78738;
+  --brass-soft: #dfc084;
+  --linen: #f7f0e2;
+  --linen-warm: #efe4ce;
+  --linen-line: #d4c3a4;
+  --ink: #24170f;
+  --ink-muted: #67503d;
+  --ink-faint: #8f775f;
+  --pine: #2d5c45;
+  --terracotta: #a93f2e;
+}
+
 @layer base {
   html,
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+    font-family: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    color: var(--ink);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -16,6 +34,146 @@
   input[type="number"] {
     -moz-appearance: textfield;
   }
+}
+
+.font-serif-display {
+  font-family: "Noto Serif KR", Georgia, "Times New Roman", serif;
+  letter-spacing: -0.025em;
+}
+
+/* 데스크톱 외부 월넛 테이블 배경 */
+.wood-outer-desk {
+  background-color: #25170e;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(214, 165, 102, 0.14), rgba(18, 10, 5, 0.72) 78%),
+    url("/textures/walnut.jpg");
+  background-size: auto, 420px 420px;
+  background-repeat: no-repeat, repeat;
+}
+
+/* 앱 내부 오크 원목 테이블톱 표면 */
+.wood-oak-canvas {
+  background-color: #dec9a6;
+  background-image:
+    linear-gradient(180deg, rgba(247, 238, 220, 0.64) 0%, rgba(235, 217, 186, 0.56) 50%, rgba(224, 200, 162, 0.66) 100%),
+    url("/textures/oak.jpg");
+  background-size: auto, 340px 340px;
+  background-repeat: no-repeat, repeat;
+}
+
+/* 다크 월넛 헤더/바/버튼 표면 */
+.wood-walnut-surface {
+  background-color: #2f1e13;
+  background-image:
+    linear-gradient(180deg, rgba(84, 54, 32, 0.42) 0%, rgba(26, 15, 8, 0.62) 100%),
+    url("/textures/walnut.jpg");
+  background-size: auto, 360px 360px;
+  background-repeat: no-repeat, repeat;
+}
+
+/* 선명한 허니 오크 원목 타일 (빠른 툴 & 강조 패드) */
+.wood-oak-tile {
+  background-color: #c59867;
+  background-image:
+    linear-gradient(180deg, rgba(255, 245, 226, 0.34) 0%, rgba(124, 79, 39, 0.18) 100%),
+    url("/textures/oak.jpg");
+  background-size: auto, 260px 260px;
+  border: 1px solid rgba(98, 62, 31, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 230, 0.58),
+    inset 0 -2px 0 rgba(88, 54, 26, 0.25),
+    0 3px 0 rgba(74, 46, 22, 0.36),
+    0 5px 10px rgba(36, 22, 11, 0.14);
+}
+
+.wood-oak-tile:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 230, 0.4),
+    0 1px 0 rgba(74, 46, 22, 0.36);
+}
+
+/* 테이블 위에 올려둔 두꺼운 리넨 스코어패드 종이 카드 */
+.linen-sheet {
+  background-color: var(--linen);
+  background-image:
+    radial-gradient(rgba(122, 92, 58, 0.05) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 252, 245, 0.65) 0%, rgba(238, 225, 200, 0.32) 100%);
+  background-size: 16px 16px, auto;
+  border: 1px solid #cbb695;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 248, 0.9),
+    0 2px 0 rgba(125, 92, 56, 0.22),
+    0 8px 20px rgba(42, 25, 13, 0.12);
+}
+
+/* 음각 나무 홈 트레이 */
+.wood-recessed {
+  background-color: rgba(45, 29, 18, 0.12);
+  border: 1px solid rgba(90, 58, 32, 0.25);
+  box-shadow:
+    inset 0 2px 5px rgba(38, 22, 11, 0.18),
+    0 1px 0 rgba(255, 247, 232, 0.55);
+}
+
+/* 양각 월넛 프라이머리 푸시 버튼 */
+.wood-btn-primary {
+  background-color: #322014;
+  background-image:
+    linear-gradient(180deg, rgba(114, 76, 44, 0.38) 0%, rgba(27, 16, 9, 0.58) 100%),
+    url("/textures/walnut.jpg");
+  background-size: auto, 240px 240px;
+  color: #f9f1e1;
+  border: 1px solid #1d1109;
+  box-shadow:
+    inset 0 1px 0 rgba(244, 211, 152, 0.32),
+    0 3px 0 #190e07,
+    0 6px 12px rgba(25, 14, 7, 0.24);
+  transition: transform 110ms ease, box-shadow 110ms ease, opacity 120ms ease;
+}
+
+.wood-btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 211, 152, 0.22),
+    0 1px 0 #190e07;
+}
+
+/* 브라스(황동) 액센트 버튼 */
+.wood-btn-brass {
+  background: linear-gradient(180deg, #c99a48 0%, #a47328 100%);
+  color: #fffaf0;
+  border: 1px solid #7d5418;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 243, 214, 0.45),
+    0 3px 0 #6b4612,
+    0 5px 10px rgba(56, 36, 10, 0.22);
+  transition: transform 110ms ease, box-shadow 110ms ease, opacity 120ms ease;
+}
+
+.wood-btn-brass:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 243, 214, 0.3),
+    0 1px 0 #6b4612;
+}
+
+/* 오크/종이 보조 버튼 */
+.wood-btn-secondary {
+  background: linear-gradient(180deg, #fbf6ea 0%, #eadcc3 100%);
+  color: #2f1f14;
+  border: 1px solid #c3ad8a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 0 #b1966d;
+  transition: transform 100ms ease, box-shadow 100ms ease, opacity 120ms ease;
+}
+
+.wood-btn-secondary:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0.5px 0 #b1966d;
 }
 
 .no-scrollbar::-webkit-scrollbar {

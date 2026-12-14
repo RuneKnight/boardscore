@@ -34,7 +34,7 @@ export function FormulaInput({
 
   return (
     <div className="space-y-2.5">
-      <div className="space-y-2">
+      <div className="divide-y divide-[#e3d5bd] rounded-xl border border-[#d8c7ab] bg-[#fbf7ee]/90">
         {subInputs.map((sub) => {
           const current = value[sub.key] ?? 0;
           const canDecrement =
@@ -45,9 +45,9 @@ export function FormulaInput({
           return (
             <div
               key={sub.key}
-              className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-1.5"
+              className="flex items-center justify-between px-3 py-2"
             >
-              <span className="text-sm font-medium text-slate-700">
+              <span className="text-sm font-bold text-[#3b281a]">
                 {sub.label[lang]}
               </span>
               <div className="flex items-center gap-2">
@@ -56,11 +56,11 @@ export function FormulaInput({
                   onClick={() => updateSub(sub.key, -1, sub.min, sub.max)}
                   disabled={!canDecrement}
                   aria-label={`${sub.label[lang]} -1`}
-                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition active:scale-95 disabled:opacity-35"
+                  className="wood-btn-secondary flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg disabled:opacity-35"
                 >
                   <Minus size={16} />
                 </button>
-                <span className="w-8 text-center text-base font-bold text-slate-900">
+                <span className="font-serif-display w-8 text-center text-base font-black tabular-nums text-[#24170f]">
                   {current}
                 </span>
                 <button
@@ -68,8 +68,7 @@ export function FormulaInput({
                   onClick={() => updateSub(sub.key, 1, sub.min, sub.max)}
                   disabled={!canIncrement}
                   aria-label={`${sub.label[lang]} +1`}
-                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-white transition active:scale-95 disabled:opacity-35"
-                  style={{ backgroundColor: category.color }}
+                  className="wood-btn-primary flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg disabled:opacity-35"
                 >
                   <Plus size={16} />
                 </button>
@@ -80,13 +79,13 @@ export function FormulaInput({
       </div>
 
       {scienceBreakdown && (
-        <div className="flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">
+        <div className="flex items-center justify-between rounded-lg border border-[#b5cbb8] bg-[#e6efe4] px-3 py-1.5 text-xs text-[#224634]">
           <span>
             {lang === 'ko'
               ? `기호 제곱 ${scienceBreakdown.symbolScore}점 + 세트 ${scienceBreakdown.completeSets}개(${scienceBreakdown.setBonus}점)`
               : `Symbols ${scienceBreakdown.symbolScore} + ${scienceBreakdown.completeSets} set(s) (${scienceBreakdown.setBonus})`}
           </span>
-          <span className="font-bold">
+          <span className="font-extrabold tabular-nums">
             {scienceBreakdown.total}
             {lang === 'ko' ? '점' : ' pts'}
           </span>

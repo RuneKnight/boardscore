@@ -29,24 +29,24 @@ export function CategoryCard({
     rawInput && typeof rawInput === 'object' ? rawInput : {};
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+    <section className="linen-sheet overflow-hidden rounded-xl">
+      <div className="flex items-center justify-between border-b border-[#dfd0b6] bg-[#efe5d0]/55 px-3.5 py-2.5">
         <div className="flex items-center gap-2.5">
           <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#fffaf0] shadow-xs"
             style={{ backgroundColor: category.color }}
           >
-            <GameIcon name={category.icon} size={18} />
+            <GameIcon name={category.icon} size={16} />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-extrabold text-[#24170f]">
               {category.label[lang]}
             </h3>
             {category.min !== undefined || category.max !== undefined ? (
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] font-medium text-[#7a614b]">
                 {category.type === 'ratio'
                   ? lang === 'ko'
-                    ? `${category.unitPerPoint ?? 1}당 1점`
+                    ? `${category.unitPerPoint ?? 1}개당 1점`
                     : `1 pt / ${category.unitPerPoint ?? 1}`
                   : category.min !== undefined && category.max !== undefined
                     ? `${category.min} ~ ${category.max}`
@@ -58,15 +58,15 @@ export function CategoryCard({
           </div>
         </div>
 
-        <div className="flex items-baseline gap-1 rounded-xl bg-slate-100 px-3 py-1">
+        <div className="flex items-baseline gap-1 rounded-md border border-[#d6c3a3] bg-[#fbf7ee] px-2.5 py-1">
           <span
-            className={`text-base font-extrabold tabular-nums ${
-              score < 0 ? 'text-rose-600' : 'text-slate-900'
+            className={`font-serif-display text-base font-black tabular-nums ${
+              score < 0 ? 'text-[#a93f2e]' : 'text-[#24170f]'
             }`}
           >
             {score > 0 ? `+${score}` : score}
           </span>
-          <span className="text-[11px] font-medium text-slate-500">
+          <span className="text-[11px] font-semibold text-[#7a614b]">
             {lang === 'ko' ? '점' : 'pts'}
           </span>
         </div>

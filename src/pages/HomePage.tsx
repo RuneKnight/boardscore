@@ -7,13 +7,14 @@ import {
   Globe,
   Hash,
   Search,
-  Sparkles,
   Star,
   Trophy,
   Users,
 } from 'lucide-react';
 import type { GameConfig, Language, MatchRecord } from '../engine/types';
 import { GameIcon } from '../components/common/GameIcon';
+
+export type MiniToolId = 'first-player' | 'turn-timer' | 'universal-board';
 
 interface HomePageProps {
   games: GameConfig[];
@@ -23,6 +24,8 @@ interface HomePageProps {
   onToggleLang: () => void;
   onToggleFavorite: (gameId: string) => void;
   onSelectGame: (game: GameConfig) => void;
+  onOpenTool: (tool: MiniToolId) => void;
+  onOpenHistory: () => void;
 }
 
 const PLAYER_FILTERS = [
@@ -42,23 +45,11 @@ export function HomePage({
   onToggleLang,
   onToggleFavorite,
   onSelectGame,
+  onOpenTool,
+  onOpenHistory,
 }: HomePageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [playerFilter, setPlayerFilter] = useState<number | null>(null);
-  const [toolNotice, setToolNotice] = useState<string | null>(null);
-
-  const triggerToolNotice = (toolName: string) => {
-    setToolNotice(
-      lang === 'ko'
-        ? `[${toolName}] 미니 툴은 Phase 2에서 제공될 예정입니다.`
-        : `[${toolName}] mini-tool is coming in Phase 2.`,
-    );
-    window.setTimeout(() => {
-      setToolNotice((current) =>
-        current && current.includes(toolName) ? null : current,
-      );
-    }, 2600);
-  };
 
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -96,114 +87,138 @@ export function HomePage({
     return resolved.length > 0 ? resolved : games;
   }, [favoriteGameIds, recentMatches, games]);
 
-  const quickTools = [
+  const quickTools: {
+    id: MiniToolId;
+    label: string;
+    caption: string;
+    icon: typeof Fingerprint;
+  }[] = [
     {
       id: 'first-player',
       label: lang === 'ko' ? '선 정하기' : 'First Player',
+      caption: lang === 'ko' ? '2~8인 지목' : '2–8 Draw',
       icon: Fingerprint,
-      accent: 'text-rose-600 bg-rose-50 border-rose-100',
     },
     {
       id: 'turn-timer',
       label: lang === 'ko' ? '턴 타이머' : 'Turn Timer',
+      caption: lang === 'ko' ? '제한 · 누적' : 'Limit / Clock',
       icon: Clock,
-      accent: 'text-amber-600 bg-amber-50 border-amber-100',
     },
     {
       id: 'universal-board',
       label: lang === 'ko' ? '범용 점수판' : 'Free Board',
+      caption: lang === 'ko' ? '자유 +/-' : 'Free Tally',
       icon: Hash,
-      accent: 'text-emerald-600 bg-emerald-50 border-emerald-100',
     },
   ];
 
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-50 pb-8">
-      {/* 상단 헤더 */}
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 px-4 py-3.5 backdrop-blur-md">
+    <div className="flex min-h-dvh flex-col wood-oak-canvas pb-24">
+      {/* 다크 월넛 상단 프레임 헤더 */}
+      <header className="wood-walnut-surface sticky top-0 z-20 border-b border-[#b78738]/45 px-4 py-3.5 text-[#f7eedb]">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/25">
-              <Dices size={22} />
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#dfc084]/45 bg-[#1b1009]/65 text-[#e6c278] shadow-inner">
+              <Dices size={21} />
             </div>
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-slate-900">
+              <h1 className="font-serif-display text-lg font-bold tracking-tight text-[#fbf3e4]">
                 {lang === 'ko' ? '보드스코어' : 'BoardScore'}
               </h1>
-              <p className="text-[11px] font-medium text-slate-400">
-                Unofficial Companion App
+              <p className="text-[11px] font-medium tracking-wide text-[#d4b681]">
+                Unofficial Tabletop Companion
               </p>
             </div>
           </div>
 
           <button
+            id="lang-toggle-btn"
             type="button"
             onClick={onToggleLang}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition active:scale-95"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#c59b52]/40 bg-black/25 px-3 text-xs font-bold text-[#f3e1bc] transition active:scale-95"
           >
-            <Globe size={15} className="text-indigo-600" />
+            <Globe size={14} className="text-[#dfc084]" />
             <span>{lang === 'ko' ? 'KO' : 'EN'}</span>
           </button>
         </div>
       </header>
 
-      <main className="flex-1 space-y-6 px-4 pt-4">
-        {/* 상단 빠른 툴 바 */}
-        <section aria-label={lang === 'ko' ? '빠른 테이블 툴' : 'Quick Table Tools'}>
-          <div className="grid grid-cols-3 gap-2.5">
+      <main className="flex-1 space-y-5 px-4 pt-4">
+        {/* 테이블 미니 툴 3종 — 오크 원목 조각 타일 트레이 */}
+        <section aria-label={lang === 'ko' ? '테이블 미니 툴' : 'Table Mini Tools'}>
+          <div className="mb-2 flex items-center justify-between px-0.5">
+            <h2 className="font-serif-display text-sm font-bold text-[#2b1b10]">
+              {lang === 'ko' ? '테이블 도구함' : 'Tabletop Tools'}
+            </h2>
+            <span className="text-[11px] font-semibold text-[#6b5038]">
+              {lang === 'ko' ? '원탭 즉시 실행' : 'Instant Launch'}
+            </span>
+          </div>
+
+          <div className="wood-recessed grid grid-cols-3 gap-2 rounded-2xl p-2">
             {quickTools.map((tool) => {
               const Icon = tool.icon;
               return (
                 <button
                   key={tool.id}
+                  id={`tool-btn-${tool.id}`}
                   type="button"
-                  onClick={() => triggerToolNotice(tool.label)}
-                  className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-center transition active:scale-95 ${tool.accent}`}
+                  onClick={() => onOpenTool(tool.id)}
+                  className="wood-oak-tile flex min-h-[82px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-2.5 text-center transition"
                 >
-                  <Icon size={20} />
-                  <span className="text-xs font-bold text-slate-800">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2c1c12]/85 text-[#ecd097]">
+                    <Icon size={17} />
+                  </span>
+                  <span className="text-xs font-extrabold text-[#22140b]">
                     {tool.label}
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#5a3b22]">
+                    {tool.caption}
                   </span>
                 </button>
               );
             })}
           </div>
-          {toolNotice && (
-            <div className="mt-2.5 rounded-xl bg-slate-900 px-3.5 py-2.5 text-center text-xs font-medium text-white shadow-sm">
-              {toolNotice}
-            </div>
-          )}
         </section>
 
-        {/* 최근 플레이 / 즐겨찾기 가로 스크롤 */}
+        {/* 즐겨찾기 / 빠른 시작 원목 명패 */}
         <section>
-          <div className="mb-2.5 flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-slate-900">
-              {lang === 'ko' ? '빠른 시작 · 즐겨찾기' : 'Quick Play & Favorites'}
+          <div className="mb-2 flex items-center justify-between px-0.5">
+            <h2 className="font-serif-display text-sm font-bold text-[#2b1b10]">
+              {lang === 'ko' ? '빠른 시작 · 즐겨찾기' : 'Quick Play'}
             </h2>
             {recentMatches.length > 0 && (
-              <span className="flex items-center gap-1 text-xs font-semibold text-indigo-600">
+              <button
+                type="button"
+                onClick={onOpenHistory}
+                className="flex items-center gap-1 text-xs font-bold text-[#6e482b] underline decoration-[#b78738] underline-offset-2"
+              >
                 <Trophy size={13} />
                 {lang === 'ko'
-                  ? `전적 ${recentMatches.length}건 저장됨`
-                  : `${recentMatches.length} saved`}
-              </span>
+                  ? `전적 ${recentMatches.length}건`
+                  : `${recentMatches.length} matches`}
+              </button>
             )}
           </div>
 
-          <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+          <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
             {quickAccessGames.map((game) => {
               const isFav = favoriteGameIds.includes(game.gameId);
               return (
                 <div
                   key={game.gameId}
-                  className="relative flex w-44 shrink-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-white shadow-sm"
-                  style={{
-                    background: `linear-gradient(135deg, ${game.accentColor ?? '#4F46E5'} 0%, #1E293B 130%)`,
-                  }}
+                  className="wood-walnut-surface relative flex w-44 shrink-0 flex-col justify-between overflow-hidden rounded-xl border border-[#b78738]/45 p-3.5 text-[#f7eedb] shadow-md"
                 >
-                  <div className="mb-4 flex items-start justify-between">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 backdrop-blur-xs">
+                  <div
+                    className="absolute inset-x-0 top-0 h-1"
+                    style={{ backgroundColor: game.accentColor ?? '#b78738' }}
+                  />
+                  <div className="mb-3.5 flex items-start justify-between">
+                    <div
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-[#fffaf0]"
+                      style={{ backgroundColor: game.accentColor ?? '#6e482b' }}
+                    >
                       <GameIcon name={game.icon} size={18} />
                     </div>
                     <button
@@ -213,11 +228,15 @@ export function HomePage({
                         onToggleFavorite(game.gameId);
                       }}
                       aria-label={lang === 'ko' ? '즐겨찾기' : 'Favorite'}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-black/15 text-white transition active:scale-90"
+                      className="flex h-8 w-8 items-center justify-center rounded-md bg-black/25 text-[#f7eedb] transition active:scale-90"
                     >
                       <Star
-                        size={15}
-                        className={isFav ? 'fill-amber-300 text-amber-300' : 'text-white/80'}
+                        size={14}
+                        className={
+                          isFav
+                            ? 'fill-[#e6be6c] text-[#e6be6c]'
+                            : 'text-[#d4be98]/60'
+                        }
                       />
                     </button>
                   </div>
@@ -227,12 +246,12 @@ export function HomePage({
                     onClick={() => onSelectGame(game)}
                     className="text-left"
                   >
-                    <p className="truncate text-sm font-extrabold">
+                    <p className="font-serif-display truncate text-sm font-bold text-[#fbf3e4]">
                       {game.title[lang]}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-white/80">
+                    <p className="mt-0.5 text-[11px] font-medium text-[#d4bc92]">
                       {game.playerRange.min}~{game.playerRange.max}
-                      {lang === 'ko' ? '인 · 바로 시작' : 'P · Start'}
+                      {lang === 'ko' ? '인 · 점수 계산' : 'P · Score'}
                     </p>
                   </button>
                 </div>
@@ -241,38 +260,38 @@ export function HomePage({
           </div>
         </section>
 
-        {/* 지원 게임 목록 */}
+        {/* 지원 게임 원장 (단일 리넨 스코어패드 시트 — 과도한 중첩 카드 제거) */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-slate-900">
-              {lang === 'ko' ? '지원 보드게임' : 'Supported Games'}
+          <div className="flex items-center justify-between px-0.5">
+            <h2 className="font-serif-display text-sm font-bold text-[#2b1b10]">
+              {lang === 'ko' ? '지원 보드게임 목록' : 'Supported Games'}
             </h2>
-            <span className="text-xs font-medium text-slate-400">
+            <span className="text-xs font-bold text-[#67503d]">
               {filteredGames.length}
               {lang === 'ko' ? '종' : ' games'}
             </span>
           </div>
 
-          {/* 검색 입력 */}
+          {/* 검색 & 인원 필터 */}
           <div className="relative">
             <Search
-              size={17}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#856a4f]"
             />
             <input
+              id="game-search-input"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
                 lang === 'ko'
-                  ? '게임 이름으로 검색 (예: 세븐원더스, 윙스팬)'
+                  ? '게임명 검색 (세븐원더스, 윙스팬, 캐스캐디아)'
                   : 'Search game title...'
               }
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border border-[#c3ad8b] bg-[#f9f3e6] pl-10 pr-4 text-sm text-[#24170f] placeholder:text-[#967d62] shadow-inner focus:border-[#8c5d23] focus:outline-none"
             />
           </div>
 
-          {/* 인원수 필터 */}
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
             {PLAYER_FILTERS.map((filter) => {
               const active = playerFilter === filter.value;
@@ -281,10 +300,8 @@ export function HomePage({
                   key={filter.label.en}
                   type="button"
                   onClick={() => setPlayerFilter(filter.value)}
-                  className={`min-h-[38px] shrink-0 rounded-xl px-3.5 text-xs font-bold transition ${
-                    active
-                      ? 'bg-slate-900 text-white shadow-2xs'
-                      : 'border border-slate-200 bg-white text-slate-600'
+                  className={`min-h-[38px] shrink-0 rounded-lg px-3.5 text-xs font-bold ${
+                    active ? 'wood-btn-primary' : 'wood-btn-secondary'
                   }`}
                 >
                   {filter.label[lang]}
@@ -293,8 +310,8 @@ export function HomePage({
             })}
           </div>
 
-          {/* 게임 카드 리스트 */}
-          <div className="space-y-2.5">
+          {/* 단일 리넨 원장 리스트 */}
+          <div className="linen-sheet divide-y divide-[#dfd0b6] overflow-hidden rounded-2xl">
             {filteredGames.map((game) => {
               const baseCategoriesCount = game.categories.filter(
                 (c) => !c.requiresExpansion,
@@ -304,62 +321,62 @@ export function HomePage({
               return (
                 <button
                   key={game.gameId}
+                  id={`game-card-${game.gameId}`}
                   type="button"
                   onClick={() => onSelectGame(game)}
-                  className="flex min-h-[76px] w-full items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-3.5 text-left shadow-2xs transition hover:border-slate-300 active:scale-[0.99]"
+                  className="flex min-h-[78px] w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-[#efe4ce]/65 active:bg-[#e8d9bc]"
                 >
                   <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs"
-                    style={{ backgroundColor: game.accentColor ?? '#4F46E5' }}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#fffaf0] shadow-xs"
+                    style={{ backgroundColor: game.accentColor ?? '#6e482b' }}
                   >
-                    <GameIcon name={game.icon} size={24} />
+                    <GameIcon name={game.icon} size={22} />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="truncate text-base font-extrabold text-slate-900">
+                    <div className="flex items-baseline gap-2">
+                      <h3 className="font-serif-display truncate text-base font-bold text-[#24170f]">
                         {game.title[lang]}
                       </h3>
-                      {game.isPro && (
-                        <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                          PRO
-                        </span>
-                      )}
-                    </div>
-                    {game.subtitle && (
-                      <p className="truncate text-xs text-slate-500">
-                        {game.subtitle[lang]}
-                      </p>
-                    )}
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-500">
-                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5">
-                        <Users size={11} />
+                      <span className="shrink-0 text-[11px] font-semibold text-[#856a4f]">
                         {game.playerRange.min}~{game.playerRange.max}
                         {lang === 'ko' ? '인' : 'P'}
                       </span>
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5">
+                    </div>
+
+                    {game.subtitle && (
+                      <p className="mt-0.5 truncate text-xs text-[#67503d]">
+                        {game.subtitle[lang]}
+                      </p>
+                    )}
+
+                    <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[#856a4f]">
+                      <span className="inline-flex items-center gap-1">
+                        <Users size={11} />
                         {lang === 'ko'
-                          ? `${baseCategoriesCount}개 항목`
+                          ? `${baseCategoriesCount}개 점수 항목`
                           : `${baseCategoriesCount} categories`}
                       </span>
                       {expansionCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-indigo-700">
-                          <Sparkles size={11} />
-                          {lang === 'ko'
-                            ? `확장 ${expansionCount}`
-                            : `${expansionCount} exp`}
-                        </span>
+                        <>
+                          <span>·</span>
+                          <span className="text-[#8a5b1e]">
+                            {lang === 'ko'
+                              ? `확장팩 ${expansionCount}종 지원`
+                              : `${expansionCount} expansion(s)`}
+                          </span>
+                        </>
                       )}
                     </div>
                   </div>
 
-                  <ChevronRight size={18} className="shrink-0 text-slate-400" />
+                  <ChevronRight size={18} className="shrink-0 text-[#9c8265]" />
                 </button>
               );
             })}
 
             {filteredGames.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">
+              <div className="px-4 py-8 text-center text-sm font-medium text-[#755b44]">
                 {lang === 'ko'
                   ? '조건에 맞는 보드게임이 없습니다.'
                   : 'No matching games found.'}
@@ -367,47 +384,6 @@ export function HomePage({
             )}
           </div>
         </section>
-
-        {/* 최근 저장된 전적 미리보기 */}
-        {recentMatches.length > 0 && (
-          <section className="space-y-2.5">
-            <h2 className="text-sm font-extrabold text-slate-900">
-              {lang === 'ko' ? '최근 저장된 전적' : 'Recent Saved Matches'}
-            </h2>
-            <div className="space-y-2">
-              {recentMatches.slice(0, 3).map((match) => {
-                const game = games.find((g) => g.gameId === match.gameId);
-                const topWinners = match.results.filter((r) => r.rank === 1);
-                const dateLabel = new Date(match.playedAt).toLocaleDateString(
-                  lang === 'ko' ? 'ko-KR' : 'en-US',
-                  { month: 'short', day: 'numeric' },
-                );
-
-                return (
-                  <div
-                    key={match.matchId}
-                    className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-3.5 py-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-slate-900">
-                        {game ? game.title[lang] : match.gameId}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {lang === 'ko' ? '우승' : 'Winner'}:{' '}
-                        {topWinners.map((w) => w.name).join(', ')} (
-                        {topWinners[0]?.totalScore ?? 0}
-                        {lang === 'ko' ? '점' : ' pts'})
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-xs font-medium text-slate-400">
-                      {dateLabel}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
       </main>
     </div>
   );

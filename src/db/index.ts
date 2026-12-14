@@ -53,6 +53,14 @@ export async function saveMatchRecord(record: MatchRecord): Promise<void> {
   await db.matches.put(record);
 }
 
-export async function getRecentMatches(limit = 10): Promise<MatchRecord[]> {
+export async function getRecentMatches(limit = 50): Promise<MatchRecord[]> {
   return db.matches.orderBy('playedAt').reverse().limit(limit).toArray();
+}
+
+export async function getAllMatches(): Promise<MatchRecord[]> {
+  return db.matches.orderBy('playedAt').reverse().toArray();
+}
+
+export async function deleteMatchRecord(matchId: string): Promise<void> {
+  await db.matches.delete(matchId);
 }
