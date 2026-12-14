@@ -1,0 +1,120 @@
+{
+  "gameId": "cascadia",
+  "title": { "ko": "캐스캐디아", "en": "Cascadia" },
+  "subtitle": { "ko": "태평양 북서부 생태계 타일 놓기", "en": "Pacific Northwest Tile Laying" },
+  "accentColor": "#059669",
+  "icon": "Trees",
+  "playerRange": { "min": 1, "max": 4 },
+  "isPro": false,
+  "expansions": [
+    { "id": "landmarks", "label": { "ko": "랜드마크 확장", "en": "Landmarks Expansion" }, "isPro": true }
+  ],
+  "categories": [
+    {
+      "id": "bear",
+      "label": { "ko": "곰", "en": "Bear" },
+      "icon": "PawPrint",
+      "color": "#92400E",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "elk",
+      "label": { "ko": "엘크", "en": "Elk" },
+      "icon": "Compass",
+      "color": "#B45309",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "salmon",
+      "label": { "ko": "연어", "en": "Salmon" },
+      "icon": "Fish",
+      "color": "#E11D48",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "hawk",
+      "label": { "ko": "매", "en": "Hawk" },
+      "icon": "Feather",
+      "color": "#0284C7",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "fox",
+      "label": { "ko": "여우", "en": "Fox" },
+      "icon": "Flame",
+      "color": "#EA580C",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "mountain",
+      "label": { "ko": "산 서식지", "en": "Mountains" },
+      "icon": "Mountain",
+      "color": "#64748B",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "forest",
+      "label": { "ko": "숲 서식지", "en": "Forests" },
+      "icon": "Trees",
+      "color": "#15803D",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "prairie",
+      "label": { "ko": "초원 서식지", "en": "Prairies" },
+      "icon": "Sun",
+      "color": "#CA8A04",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "wetland",
+      "label": { "ko": "습지 서식지", "en": "Wetlands" },
+      "icon": "Sprout",
+      "color": "#0D9488",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "river",
+      "label": { "ko": "강 서식지", "en": "Rivers" },
+      "icon": "Waves",
+      "color": "#2563EB",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "habitat_bonus",
+      "label": { "ko": "서식지 다수 보너스", "en": "Habitat Majority Bonus" },
+      "icon": "Trophy",
+      "color": "#7C3AED",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "nature_tokens",
+      "label": { "ko": "자연 토큰", "en": "Nature Tokens" },
+      "icon": "Leaf",
+      "color": "#16A34A",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "landmarks_score",
+      "label": { "ko": "랜드마크 보너스", "en": "Landmarks" },
+      "icon": "MapPin",
+      "color": "#4F46E5",
+      "type": "counter",
+      "min": 0,
+      "requiresExpansion": "landmarks"
+    }
+  ],
+  "tieBreaker": ["nature_tokens"]
+}

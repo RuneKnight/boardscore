@@ -1,0 +1,72 @@
+{
+  "gameId": "wingspan",
+  "title": { "ko": "윙스팬", "en": "Wingspan" },
+  "subtitle": { "ko": "새 서식지 엔진 빌딩", "en": "Bird Habitat Engine Building" },
+  "accentColor": "#0284C7",
+  "icon": "Bird",
+  "playerRange": { "min": 1, "max": 5 },
+  "isPro": false,
+  "expansions": [
+    { "id": "oceania", "label": { "ko": "오세아니아 확장", "en": "Oceania Expansion" }, "isPro": true }
+  ],
+  "categories": [
+    {
+      "id": "birds",
+      "label": { "ko": "새 카드", "en": "Birds" },
+      "icon": "Bird",
+      "color": "#2563EB",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "bonus_cards",
+      "label": { "ko": "보너스 카드", "en": "Bonus Cards" },
+      "icon": "Award",
+      "color": "#7C3AED",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "end_of_round",
+      "label": { "ko": "라운드 목표", "en": "End-of-Round Goals" },
+      "icon": "Target",
+      "color": "#059669",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "eggs",
+      "label": { "ko": "알", "en": "Eggs" },
+      "icon": "Egg",
+      "color": "#D97706",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "food_on_cards",
+      "label": { "ko": "카드 위 먹이", "en": "Food on Cards" },
+      "icon": "Wheat",
+      "color": "#B45309",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "tucked_cards",
+      "label": { "ko": "겹친 카드", "en": "Tucked Cards" },
+      "icon": "Layers",
+      "color": "#0891B2",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "nectar",
+      "label": { "ko": "꽃꿀 점수", "en": "Nectar" },
+      "icon": "Droplets",
+      "color": "#DB2777",
+      "type": "counter",
+      "min": 0,
+      "requiresExpansion": "oceania"
+    }
+  ],
+  "tieBreaker": ["food_on_cards", "birds"]
+}

@@ -1,0 +1,98 @@
+{
+  "gameId": "7-wonders",
+  "title": { "ko": "세븐원더스", "en": "7 Wonders" },
+  "subtitle": { "ko": "고대 문명 카드 드래프팅", "en": "Ancient Civilization Drafting" },
+  "accentColor": "#B45309",
+  "icon": "Landmark",
+  "playerRange": { "min": 3, "max": 7 },
+  "isPro": false,
+  "expansions": [
+    { "id": "leaders", "label": { "ko": "리더스", "en": "Leaders" }, "isPro": true },
+    { "id": "cities", "label": { "ko": "시티즈", "en": "Cities" }, "isPro": true }
+  ],
+  "categories": [
+    {
+      "id": "military",
+      "label": { "ko": "군사 충돌", "en": "Military" },
+      "icon": "Shield",
+      "color": "#D9534F",
+      "type": "counter",
+      "min": -6,
+      "max": 18
+    },
+    {
+      "id": "treasury",
+      "label": { "ko": "보유 동전", "en": "Treasury" },
+      "icon": "Coins",
+      "color": "#F0AD4E",
+      "type": "ratio",
+      "unitPerPoint": 3,
+      "rounding": "floor",
+      "min": 0
+    },
+    {
+      "id": "wonder",
+      "label": { "ko": "불가사의", "en": "Wonder" },
+      "icon": "Landmark",
+      "color": "#C0A062",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "civilian",
+      "label": { "ko": "시민 건물", "en": "Civilian" },
+      "icon": "Building2",
+      "color": "#337AB7",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "commercial",
+      "label": { "ko": "상업 건물", "en": "Commercial" },
+      "icon": "Store",
+      "color": "#F5A623",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "guilds",
+      "label": { "ko": "길드", "en": "Guilds" },
+      "icon": "Users",
+      "color": "#8E44AD",
+      "type": "counter",
+      "min": 0
+    },
+    {
+      "id": "science",
+      "label": { "ko": "과학", "en": "Science" },
+      "icon": "FlaskConical",
+      "color": "#5CB85C",
+      "type": "formula",
+      "subInputs": [
+        { "key": "compass", "label": { "ko": "나침반", "en": "Compass" }, "min": 0 },
+        { "key": "gear", "label": { "ko": "톱니", "en": "Gear" }, "min": 0 },
+        { "key": "tablet", "label": { "ko": "석판", "en": "Tablet" }, "min": 0 }
+      ],
+      "formulaId": "7w_science_set"
+    },
+    {
+      "id": "leaders_score",
+      "label": { "ko": "지도자", "en": "Leaders" },
+      "icon": "Crown",
+      "color": "#6C5CE7",
+      "type": "counter",
+      "min": 0,
+      "requiresExpansion": "leaders"
+    },
+    {
+      "id": "cities_score",
+      "label": { "ko": "도시 건물 & 채무", "en": "Cities & Debt" },
+      "icon": "Castle",
+      "color": "#334155",
+      "type": "counter",
+      "min": -20,
+      "requiresExpansion": "cities"
+    }
+  ],
+  "tieBreaker": ["treasury"]
+}
