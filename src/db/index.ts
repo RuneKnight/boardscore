@@ -64,3 +64,8 @@ export async function getAllMatches(): Promise<MatchRecord[]> {
 export async function deleteMatchRecord(matchId: string): Promise<void> {
   await db.matches.delete(matchId);
 }
+
+export async function deletePlayer(playerId: string): Promise<void> {
+  await db.players.delete(playerId);
+}
+

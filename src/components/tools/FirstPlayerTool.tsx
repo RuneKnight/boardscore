@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { pickRandomWinnerIndex } from '../../engine/tools';
 import type { Language } from '../../engine/types';
+import { triggerHaptic } from '../../utils/haptics';
 
 interface FirstPlayerToolProps {
   lang: Language;
@@ -111,6 +112,7 @@ export function FirstPlayerTool({ lang, onBack }: FirstPlayerToolProps) {
           setHighlightId(chosen.id);
           setWinnerId(chosen.id);
           setStatus('picked');
+          triggerHaptic(30);
         }
       }, 40);
     },

@@ -4,6 +4,7 @@ import {
   ChevronRight,
   LayoutGrid,
   List,
+  RotateCcw,
   Trophy,
 } from 'lucide-react';
 import {
@@ -19,6 +20,7 @@ import type {
 } from '../engine/types';
 import { CategoryCard } from '../components/calculator/CategoryCard';
 import { GameIcon } from '../components/common/GameIcon';
+import { triggerHaptic } from '../utils/haptics';
 
 interface ScoreEntryPageProps {
   game: GameConfig;
@@ -31,6 +33,7 @@ interface ScoreEntryPageProps {
     categoryId: string,
     value: RawInputValue,
   ) => void;
+  onResetPlayer: (playerId: string) => void;
   onBack: () => void;
   onFinish: () => void;
 }
@@ -42,6 +45,7 @@ export function ScoreEntryPage({
   rawInputsByPlayer,
   lang,
   onUpdateInput,
+  onResetPlayer,
   onBack,
   onFinish,
 }: ScoreEntryPageProps) {
@@ -80,8 +84,8 @@ export function ScoreEntryPage({
   return (
     <div className="flex min-h-dvh flex-col wood-oak-canvas pb-28">
       {/* 상단 월넛 네비게이션 */}
-      <header className="wood-walnut-surface sticky top-0 z-20 border-b border-[#b78738]/45 text-[#f7eedb]">
-        <div className="flex items-center justify-between px-3 py-2.5">
+      <header className="wood-walnut-surface safe-top sticky top-0 z-20 border-b border-[#b78738]/45 text-[#f7eedb]">
+        <div className="flex items-center justify-between px-3 pb-2.5">
           <button
             id="score-back-btn"
             type="button"
@@ -110,23 +114,43 @@ export function ScoreEntryPage({
             )}
           </div>
 
-          <button
-            id="score-view-toggle-btn"
-            type="button"
-            onClick={() =>
-              setViewMode((prev) => (prev === 'single' ? 'grid' : 'single'))
-            }
-            aria-label={
-              lang === 'ko' ? '전체 비교 뷰 전환' : 'Toggle Grid Comparison'
-            }
-            className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border transition active:scale-95 ${
-              viewMode === 'grid'
-                ? 'border-[#e5c27a] bg-[#b78738] text-[#fffaf0]'
-                : 'border-[#c59b52]/30 bg-black/20 text-[#dfc084]'
-            }`}
-          >
-            {viewMode === 'grid' ? <List size={18} /> : <LayoutGrid size={18} />}
-          </button>
+          <div className="flex items-center gap-1.5">
+            {viewMode === 'single' && (
+              <button
+                id="score-reset-player-btn"
+                type="button"
+                onClick={() => {
+                  triggerHaptic(14);
+                  onResetPlayer(currentPlayer.id);
+                }}
+                aria-label={
+                  lang === 'ko'
+                    ? '현재 플레이어 점수 초기화'
+                    : 'Reset Current Player Scores'
+                }
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#c59b52]/30 bg-black/20 text-[#dfc084] transition active:scale-95"
+              >
+                <RotateCcw size={17} />
+              </button>
+            )}
+            <button
+              id="score-view-toggle-btn"
+              type="button"
+              onClick={() =>
+                setViewMode((prev) => (prev === 'single' ? 'grid' : 'single'))
+              }
+              aria-label={
+                lang === 'ko' ? '전체 비교 뷰 전환' : 'Toggle Grid Comparison'
+              }
+              className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border transition active:scale-95 ${
+                viewMode === 'grid'
+                  ? 'border-[#e5c27a] bg-[#b78738] text-[#fffaf0]'
+                  : 'border-[#c59b52]/30 bg-black/20 text-[#dfc084]'
+              }`}
+            >
+              {viewMode === 'grid' ? <List size={18} /> : <LayoutGrid size={18} />}
+            </button>
+          </div>
         </div>
 
         {/* 플레이어 전환 인덱스 탭 */}
@@ -267,7 +291,7 @@ export function ScoreEntryPage({
       </main>
 
       {/* 하단 월넛 고정 총점 바 */}
-      <footer className="wood-walnut-surface fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-[#b78738]/55 px-4 py-3 text-[#f7eedb] shadow-[0_-8px_22px_rgba(20,11,5,0.32)]">
+      <footer className="wood-walnut-surface safe-bottom fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-[#b78738]/55 px-4 pt-3 text-[#f7eedb] shadow-[0_-8px_22px_rgba(20,11,5,0.32)]">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-[#d4bc92]">

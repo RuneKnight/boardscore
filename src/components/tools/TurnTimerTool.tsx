@@ -18,6 +18,7 @@ import {
   type TimerPlayerState,
 } from '../../engine/tools';
 import type { Language, Player } from '../../engine/types';
+import { triggerHaptic } from '../../utils/haptics';
 
 interface TurnTimerToolProps {
   players: Player[];
@@ -87,6 +88,7 @@ export function TurnTimerTool({ players, lang, onBack }: TurnTimerToolProps) {
 
   const handleNextTurn = () => {
     if (timerPlayers.length === 0) return;
+    triggerHaptic(16);
     const nextIdx = advanceTurnIndex(activeIndex, timerPlayers.length);
     setTimerPlayers((prev) =>
       prev.map((p, idx) => {

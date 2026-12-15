@@ -1,0 +1,30 @@
+{
+  "name": "보드스코어 (BoardScore)",
+  "short_name": "BoardScore",
+  "description": "보드게임 테이블 위에서 3초 만에 켜서 선 정하기, 턴 타이머, 15종 보드게임 점수 계산과 전적 관리를 끝내는 비공식 컴패니언 앱",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#25170e",
+  "theme_color": "#2d1d12",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

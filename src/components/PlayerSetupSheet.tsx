@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Layers, Plus, Users, X } from 'lucide-react';
+import { Check, Layers, Plus, Trash2, Users, X } from 'lucide-react';
 import type { GameConfig, Language, Player } from '../engine/types';
 import { GameIcon } from './common/GameIcon';
 
@@ -8,6 +8,7 @@ interface PlayerSetupSheetProps {
   players: Player[];
   lang: Language;
   onAddPlayer: (name: string) => Promise<Player>;
+  onDeletePlayer?: (playerId: string) => Promise<void>;
   onClose: () => void;
   onStart: (selectedPlayers: Player[], expansionsUsed: string[]) => void;
 }
@@ -17,6 +18,7 @@ export function PlayerSetupSheet({
   players,
   lang,
   onAddPlayer,
+  onDeletePlayer,
   onClose,
   onStart,
 }: PlayerSetupSheetProps) {
@@ -30,6 +32,7 @@ export function PlayerSetupSheet({
   const [expansionsUsed, setExpansionsUsed] = useState<string[]>([]);
   const [newPlayerName, setNewPlayerName] = useState('');
   const [isAdding, setIsAdding] = useState(false);
+  const [isManagingPlayers, setIsManagingPlayers] = useState(false);
 
   const togglePlayer = (playerId: string) => {
     setSelectedIds((prev) => {
@@ -41,6 +44,12 @@ export function PlayerSetupSheet({
       }
       return [...prev, playerId];
     });
+  };
+
+  const handleDeleteExisting = async (playerId: string) => {
+    if (!onDeletePlayer || players.length <= 2) return;
+    await onDeletePlayer(playerId);
+    setSelectedIds((prev) => prev.filter((id) => id !== playerId));
   };
 
   const toggleExpansion = (expansionId: string) => {
@@ -82,7 +91,7 @@ export function PlayerSetupSheet({
       onClick={onClose}
     >
       <div
-        className="linen-sheet w-full max-w-md overflow-hidden rounded-t-3xl border-b-0 shadow-2xl"
+        className="linen-sheet safe-bottom w-full max-w-md overflow-hidden rounded-t-3xl border-b-0 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 월넛 상단 프레임 헤더 */}
@@ -129,14 +138,31 @@ export function PlayerSetupSheet({
                 <Users size={15} className="text-[#8c5d23]" />
                 {lang === 'ko' ? '함께할 플레이어 선택' : 'Select Players'}
               </span>
-              <span
-                className={`text-xs font-extrabold tabular-nums ${
-                  isCountValid ? 'text-[#2d5c45]' : 'text-[#a93f2e]'
-                }`}
-              >
-                {selectedPlayers.length} / {game.playerRange.max}
-                {lang === 'ko' ? '명' : ''}
-              </span>
+              <div className="flex items-center gap-2.5">
+                {onDeletePlayer && players.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsManagingPlayers((prev) => !prev)}
+                    className="text-xs font-bold text-[#8c5d23] underline underline-offset-2"
+                  >
+                    {isManagingPlayers
+                      ? lang === 'ko'
+                        ? '완료'
+                        : 'Done'
+                      : lang === 'ko'
+                        ? '목록 편집'
+                        : 'Edit'}
+                  </button>
+                )}
+                <span
+                  className={`text-xs font-extrabold tabular-nums ${
+                    isCountValid ? 'text-[#2d5c45]' : 'text-[#a93f2e]'
+                  }`}
+                >
+                  {selectedPlayers.length} / {game.playerRange.max}
+                  {lang === 'ko' ? '명' : ''}
+                </span>
+              </div>
             </div>
 
             <div className="mb-3 flex flex-wrap gap-2">
@@ -144,23 +170,34 @@ export function PlayerSetupSheet({
                 const selected = selectedIds.includes(player.id);
                 const orderIndex = selectedIds.indexOf(player.id);
                 return (
-                  <button
-                    key={player.id}
-                    type="button"
-                    onClick={() => togglePlayer(player.id)}
-                    className={`flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold ${
-                      selected ? 'wood-btn-primary' : 'wood-btn-secondary'
-                    }`}
-                  >
-                    {selected ? (
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#dfc084]/25 text-xs font-extrabold text-[#f5d897]">
-                        {orderIndex + 1}
-                      </span>
-                    ) : (
-                      <Check size={14} className="opacity-35" />
+                  <div key={player.id} className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => togglePlayer(player.id)}
+                      className={`flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold ${
+                        selected ? 'wood-btn-primary' : 'wood-btn-secondary'
+                      }`}
+                    >
+                      {selected ? (
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#dfc084]/25 text-xs font-extrabold text-[#f5d897]">
+                          {orderIndex + 1}
+                        </span>
+                      ) : (
+                        <Check size={14} className="opacity-35" />
+                      )}
+                      <span>{player.name}</span>
+                    </button>
+                    {isManagingPlayers && players.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExisting(player.id)}
+                        aria-label={`${player.name} ${lang === 'ko' ? '삭제' : 'delete'}`}
+                        className="flex min-h-[40px] min-w-[36px] items-center justify-center rounded-lg border border-[#d6b2a8] bg-[#f7e7e3] text-[#a93f2e]"
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     )}
-                    <span>{player.name}</span>
-                  </button>
+                  </div>
                 );
               })}
             </div>

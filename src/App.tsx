@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import { Dices, History } from 'lucide-react';
 import { GAMES } from './data/games';
 import {
   addPlayer,
   deleteMatchRecord,
+  deletePlayer,
   ensureSeedPlayers,
   getAllMatches,
   saveMatchRecord,
@@ -38,6 +41,7 @@ type Screen =
 
 const FAVORITES_KEY = 'boardscore_favorites_v1';
 const PRO_UNLOCKED_KEY = 'boardscore_pro_unlocked_v1';
+const LANG_KEY = 'boardscore_lang_v1';
 
 interface ActiveMatchSession {
   game: GameConfig;
@@ -48,7 +52,14 @@ interface ActiveMatchSession {
 
 export function App() {
   const [screen, setScreen] = useState<Screen>('home');
-  const [lang, setLang] = useState<Language>('ko');
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      return saved === 'en' ? 'en' : 'ko';
+    } catch {
+      return 'ko';
+    }
+  });
   const [players, setPlayers] = useState<Player[]>([]);
   const [matches, setMatches] = useState<MatchRecord[]>([]);
   const [favoriteGameIds, setFavoriteGameIds] = useState<string[]>(() => {
@@ -70,6 +81,59 @@ export function App() {
   const [lockedProGame, setLockedProGame] = useState<GameConfig | null>(null);
   const [setupGame, setSetupGame] = useState<GameConfig | null>(null);
   const [session, setSession] = useState<ActiveMatchSession | null>(null);
+
+  const navStateRef = useRef({
+    screen,
+    hasSetupModal: false,
+    hasProModal: false,
+  });
+
+  useEffect(() => {
+    navStateRef.current = {
+      screen,
+      hasSetupModal: setupGame !== null,
+      hasProModal: lockedProGame !== null,
+    };
+  }, [screen, setupGame, lockedProGame]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // ignore storage errors
+    }
+  }, [lang]);
+
+  // Android 하드웨어/제스처 뒤로가기 버튼 핸들링
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const listenerPromise = CapApp.addListener('backButton', () => {
+      const current = navStateRef.current;
+      if (current.hasSetupModal) {
+        setSetupGame(null);
+        return;
+      }
+      if (current.hasProModal) {
+        setLockedProGame(null);
+        return;
+      }
+      if (current.screen === 'result') {
+        setScreen('score');
+        return;
+      }
+      if (current.screen !== 'home') {
+        setScreen('home');
+        return;
+      }
+      void CapApp.exitApp();
+    });
+
+    return () => {
+      void listenerPromise.then((handle) => handle.remove());
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -125,6 +189,11 @@ export function App() {
     return created;
   };
 
+  const handleDeletePlayer = async (playerId: string): Promise<void> => {
+    await deletePlayer(playerId);
+    setPlayers((prev) => prev.filter((p) => p.id !== playerId));
+  };
+
   const handleStartSession = (
     selectedPlayers: Player[],
     expansionsUsed: string[],
@@ -164,6 +233,19 @@ export function App() {
             ...(prev.rawInputsByPlayer[playerId] ?? {}),
             [categoryId]: value,
           },
+        },
+      };
+    });
+  };
+
+  const handleResetPlayerInputs = (playerId: string) => {
+    setSession((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        rawInputsByPlayer: {
+          ...prev.rawInputsByPlayer,
+          [playerId]: createInitialRawInputs(prev.game, prev.expansionsUsed),
         },
       };
     });
@@ -230,6 +312,7 @@ export function App() {
             rawInputsByPlayer={session.rawInputsByPlayer}
             lang={lang}
             onUpdateInput={handleUpdateInput}
+            onResetPlayer={handleResetPlayerInputs}
             onBack={() => setScreen('home')}
             onFinish={() => setScreen('result')}
           />
@@ -271,7 +354,7 @@ export function App() {
         {showBottomDock && (
           <nav
             aria-label={lang === 'ko' ? '메인 내비게이션' : 'Main Navigation'}
-            className="wood-walnut-surface fixed bottom-0 left-1/2 z-30 grid w-full max-w-md -translate-x-1/2 grid-cols-2 border-t border-[#b78738]/50 px-3 py-2 shadow-[0_-6px_20px_rgba(18,10,4,0.35)]"
+            className="wood-walnut-surface safe-bottom fixed bottom-0 left-1/2 z-30 grid w-full max-w-md -translate-x-1/2 grid-cols-2 border-t border-[#b78738]/50 px-3 pt-2 shadow-[0_-6px_20px_rgba(18,10,4,0.35)]"
           >
             <button
               id="nav-home-btn"
@@ -327,6 +410,7 @@ export function App() {
             players={players}
             lang={lang}
             onAddPlayer={handleAddPlayer}
+            onDeletePlayer={handleDeletePlayer}
             onClose={() => setSetupGame(null)}
             onStart={handleStartSession}
           />
